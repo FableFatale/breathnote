@@ -12,6 +12,7 @@ import '../theme/app_adaptive.dart';
 import '../theme/app_theme.dart';
 import '../state/app_controller.dart';
 import '../widgets/cute_illustrations.dart';
+import '../widgets/microphone_permission_dialog.dart';
 
 enum _DetectState { idle, listening, detected, denied, permanentlyDenied, error }
 
@@ -81,9 +82,12 @@ class _HarmonicaRegistrationScreenState
       _resetCandidate();
     });
 
-    MicrophonePermission permission;
+    MicrophonePermission? permission;
     try {
-      permission = await _pitchService.requestPermission();
+      permission = await requestMicrophonePermissionWithGuide(
+        context,
+        _pitchService,
+      );
     } on PlatformException {
       if (!mounted) return;
       setState(() {
@@ -94,6 +98,7 @@ class _HarmonicaRegistrationScreenState
     }
 
     if (!mounted) return;
+    if (permission == null) return;
     if (permission == MicrophonePermission.denied) {
       setState(() {
         _detectState = _DetectState.denied;

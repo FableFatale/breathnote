@@ -14,6 +14,7 @@ import '../state/app_controller.dart';
 import '../theme/app_adaptive.dart';
 import '../theme/app_theme.dart';
 import '../widgets/cute_illustrations.dart';
+import '../widgets/microphone_permission_dialog.dart';
 import '../widgets/shared_widgets.dart';
 
 /// 第 07 课：1–2–3 孔和弦与节奏
@@ -130,15 +131,19 @@ class _ChordRhythmLessonScreenState extends State<ChordRhythmLessonScreen> {
     unawaited(AppHaptics.selection(context));
     setState(() => _errorMessage = null);
 
-    MicrophonePermission permission;
+    MicrophonePermission? permission;
     try {
-      permission = await _pitchService.requestPermission();
+      permission = await requestMicrophonePermissionWithGuide(
+        context,
+        _pitchService,
+      );
     } on PlatformException {
       if (!mounted) return;
       setState(() => _errorMessage = context.strings.t('regDetectUnsupported'));
       return;
     }
     if (!mounted) return;
+    if (permission == null) return;
     if (permission == MicrophonePermission.denied) {
       setState(() => _errorMessage = context.strings.t('regDetectDenied'));
       return;

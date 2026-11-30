@@ -19,6 +19,7 @@ import '../widgets/cute_illustrations.dart';
 import '../widgets/gesture_guide.dart';
 import '../widgets/harmonica_guide.dart';
 import '../widgets/liquid_glass_tab_bar.dart';
+import '../widgets/microphone_permission_dialog.dart';
 import '../widgets/motion_widgets.dart';
 import '../widgets/shared_widgets.dart';
 import 'help_screen.dart';
@@ -108,8 +109,15 @@ class _TunerScreenState extends State<TunerScreen>
     });
 
     try {
-      final permission = await _pitchService.requestPermission();
+      final permission = await requestMicrophonePermissionWithGuide(
+        context,
+        _pitchService,
+      );
       if (!mounted) return;
+      if (permission == null) {
+        setState(() => _status = _TunerStatus.idle);
+        return;
+      }
       if (permission != MicrophonePermission.granted) {
         setState(() {
           _status = permission == MicrophonePermission.permanentlyDenied

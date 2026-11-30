@@ -12,6 +12,7 @@ import 'package:breathnote/src/models/song_score.dart';
 import 'package:breathnote/src/services/preferences_service.dart';
 import 'package:breathnote/src/services/pitch_service.dart';
 import 'package:breathnote/src/services/purchase_service.dart';
+import 'package:breathnote/src/screens/help_screen.dart';
 import 'package:breathnote/src/screens/legal_document_screen.dart';
 import 'package:breathnote/src/screens/lesson_routes.dart';
 import 'package:breathnote/src/screens/local_data_screen.dart';
@@ -4155,6 +4156,170 @@ void main() {
         controller.dispose();
       }
       expect(errors, isEmpty, reason: errors.join('\n\n'));
+    },
+  );
+
+  testWidgets(
+    'microphone pre-permission dialog explains privacy, handles cancel/continue, skips when granted, and fits 280x640 at 1.5x textScale',
+    (tester) async {
+      const audioChannel = MethodChannel('app.breathnote/audio_control');
+      const pitchChannel = EventChannel('app.breathnote/pitch_events');
+      final messenger =
+          TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+      var permissionGranted = false;
+      final calls = <String>[];
+
+      messenger.setMockMethodCallHandler(audioChannel, (call) async {
+        calls.add(call.method);
+        return switch (call.method) {
+          'hasMicrophonePermission' => permissionGranted,
+          'requestMicrophonePermission' => 'granted',
+          'startPitchDetection' => true,
+          'stopPitchDetection' => null,
+          _ => null,
+        };
+      });
+      messenger.setMockStreamHandler(
+        pitchChannel,
+        MockStreamHandler.inline(onListen: (_, _) {}),
+      );
+      addTearDown(() {
+        messenger.setMockMethodCallHandler(audioChannel, null);
+        messenger.setMockStreamHandler(pitchChannel, null);
+      });
+
+      final errors = <String>[];
+      final previousOnError = FlutterError.onError;
+      FlutterError.onError = (details) {
+        errors.add(details.exceptionAsString());
+      };
+      final controller = AppController();
+      try {
+        await pumpBreathnote(
+          tester,
+          controller: controller,
+          size: const Size(280, 640),
+          systemTextScale: 1.5,
+        );
+
+        await tester.tap(find.text('调音'));
+        await tester.pumpAndSettle();
+
+        // 1. Not granted yet -> pre-permission dialog appears, Cancel aborts OS request.
+        await tester.ensureVisible(find.text('开始调音'));
+        await tester.tap(find.text('开始调音'));
+        await tester.pumpAndSettle();
+
+        expect(
+          find.byKey(const Key('mic-pre-permission-dialog')),
+          findsOneWidget,
+        );
+        expect(find.textContaining('100% 本地实时运算'), findsOneWidget);
+        expect(find.textContaining('有线耳机'), findsOneWidget);
+        expect(calls, isNot(contains('requestMicrophonePermission')));
+
+        await tester.tap(find.byKey(const Key('mic-pre-permission-cancel')));
+        await tester.pumpAndSettle();
+        expect(
+          find.byKey(const Key('mic-pre-permission-dialog')),
+          findsNothing,
+        );
+        expect(calls, isNot(contains('requestMicrophonePermission')));
+
+        // 2. Confirm Continue -> triggers OS request and starts pitch detection.
+        await tester.ensureVisible(find.text('开始调音'));
+        await tester.tap(find.text('开始调音'));
+        await tester.pumpAndSettle();
+        expect(
+          find.byKey(const Key('mic-pre-permission-dialog')),
+          findsOneWidget,
+        );
+
+        await tester.tap(find.byKey(const Key('mic-pre-permission-continue')));
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 300));
+        expect(
+          find.byKey(const Key('mic-pre-permission-dialog')),
+          findsNothing,
+        );
+        expect(calls, contains('requestMicrophonePermission'));
+        expect(calls, contains('startPitchDetection'));
+
+        // Stop tuning, mark granted, and verify subsequent start skips the dialog.
+        await tester.ensureVisible(find.text('停止调音'));
+        await tester.tap(find.text('停止调音'));
+        await tester.pumpAndSettle();
+
+        calls.clear();
+        permissionGranted = true;
+        await tester.ensureVisible(find.text('开始调音'));
+        await tester.tap(find.text('开始调音'));
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 300));
+        expect(
+          find.byKey(const Key('mic-pre-permission-dialog')),
+          findsNothing,
+        );
+        expect(calls, contains('requestMicrophonePermission'));
+
+        await tester.pumpWidget(const SizedBox.shrink());
+        await tester.pumpAndSettle();
+      } finally {
+        FlutterError.onError = previousOnError;
+        controller.dispose();
+      }
+      expect(errors, isEmpty, reason: errors.join('\n\n'));
+    },
+  );
+
+  testWidgets(
+    'HelpScreen displays headphone latency and bleed guide across zh, en, and ja without overflow at 280x640',
+    (tester) async {
+      for (final entry in <String, String>{
+        'zh': '有线耳机、蓝牙与延迟说明',
+        'en': 'Wired headphones, Bluetooth & latency',
+        'ja': '有線イヤホン・Bluetooth と遅延について',
+      }.entries) {
+        final errors = <String>[];
+        final previousOnError = FlutterError.onError;
+        FlutterError.onError = (details) {
+          errors.add(details.exceptionAsString());
+        };
+        final controller = AppController()..languageCode = entry.key;
+        try {
+          await pumpBreathnote(
+            tester,
+            controller: controller,
+            size: const Size(280, 640),
+            systemTextScale: 1.5,
+          );
+
+          unawaited(
+            showHelpScreen(tester.element(find.byType(Scaffold).first)),
+          );
+          await tester.pumpAndSettle();
+
+          expect(find.byType(HelpScreen), findsOneWidget);
+          await tester.dragUntilVisible(
+            find.byKey(const Key('help-headphones-section')),
+            find.byType(ListView).first,
+            const Offset(0, -160),
+          );
+          await tester.pumpAndSettle();
+          expect(
+            find.byKey(const Key('help-headphones-section')),
+            findsOneWidget,
+          );
+          expect(find.text(entry.value), findsOneWidget);
+
+          await tester.pumpWidget(const SizedBox.shrink());
+          await tester.pumpAndSettle();
+        } finally {
+          FlutterError.onError = previousOnError;
+          controller.dispose();
+        }
+        expect(errors, isEmpty, reason: '[${entry.key}] ${errors.join('\n')}');
+      }
     },
   );
 }

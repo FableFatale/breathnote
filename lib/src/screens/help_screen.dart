@@ -57,6 +57,12 @@ class _HelpScreenState extends State<HelpScreen> {
             ),
             const SizedBox(height: 24),
             _HelpSection(
+              key: const Key('help-headphones-section'),
+              title: strings.t('helpHeadphonesTitle'),
+              body: strings.t('helpHeadphonesBody'),
+            ),
+            const SizedBox(height: 24),
+            _HelpSection(
               key: _sensitivityKey,
               title: strings.t('helpSensitivityTitle'),
               body: strings.t('helpSensitivityBody'),

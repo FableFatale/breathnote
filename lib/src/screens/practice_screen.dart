@@ -19,6 +19,7 @@ import '../theme/app_theme.dart';
 import '../widgets/chuming_coach.dart';
 import '../widgets/cute_illustrations.dart';
 import '../widgets/gesture_guide.dart';
+import '../widgets/microphone_permission_dialog.dart';
 import '../widgets/motion_widgets.dart';
 import '../widgets/pro_paywall_sheet.dart';
 import '../widgets/shared_widgets.dart';
@@ -123,8 +124,15 @@ class _PracticeScreenState extends State<PracticeScreen>
       _errorMessage = null;
     });
     try {
-      final permission = await _pitchService.requestPermission();
+      final permission = await requestMicrophonePermissionWithGuide(
+        context,
+        _pitchService,
+      );
       if (!mounted) return;
+      if (permission == null) {
+        setState(() => _status = _PracticeStatus.idle);
+        return;
+      }
       if (permission != MicrophonePermission.granted) {
         setState(() {
           _status = permission == MicrophonePermission.permanentlyDenied

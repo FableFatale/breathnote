@@ -50,11 +50,16 @@ class PitchService {
   }
 
   Future<bool> hasPermission() async {
+    return (await checkPermissionGranted()) ?? false;
+  }
+
+  /// Returns `true` if microphone permission is granted, `false` if not yet
+  /// granted on a native platform, or `null` when unavailable/unmocked.
+  Future<bool?> checkPermissionGranted() async {
     try {
-      return await _methods.invokeMethod<bool>('hasMicrophonePermission') ??
-          false;
+      return await _methods.invokeMethod<bool>('hasMicrophonePermission');
     } on MissingPluginException {
-      return false;
+      return null;
     }
   }
 
