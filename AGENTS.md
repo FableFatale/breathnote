@@ -6,7 +6,7 @@ Guidance for AI coding agents working in `E:\breathnote`.
 
 ## 1. Project Overview & Authoritative Docs
 
-- **Product**: 初鸣 (Breathnote) — 10-hole Richter harmonica learning & companion app (`app.breathnote`, `v1.9.0+23`).
+- **Product**: 初鸣 (Breathnote) — 10-hole Richter harmonica learning & companion app (`app.breathnote`, `v1.9.1+24`).
 - **Stack**: Flutter / Dart (`sdk: ^3.13.7`), Android 13+ native Kotlin (`minSdk = 33`), iOS native Swift (`ios/Runner/`, `AVAudioEngine` + `StoreKit 2`), and Web PWA shell (`web/`). A dedicated native `macos/` target is not yet added.
 - **Authoritative References**:
   - Product requirements & milestone status: `docs/PRD.md`
@@ -41,7 +41,7 @@ Guidance for AI coding agents working in `E:\breathnote`.
   - `services/` (`pitch_service.dart`, `guide_tone_service.dart`, `haptics.dart`, `preferences_service.dart`, `purchase_service.dart`, `score_file_picker.dart`, `share_service.dart`)
   - `state/app_controller.dart`
   - `theme/` (`palermo_tokens.dart`, `app_theme.dart`, `app_adaptive.dart`, `app_motion.dart`)
-  - `widgets/` (`shared_widgets.dart`, `cute_illustrations.dart`, `chuming_coach.dart`, `chuming_launch_splash.dart`, `custom_song_import_sheet.dart`, `gesture_guide.dart`, `harmonica_guide.dart`, `liquid_glass_tab_bar.dart`, `motion_widgets.dart`, `pro_paywall_sheet.dart`, `song_score_report.dart`)
+  - `widgets/` (`shared_widgets.dart`, `cute_illustrations.dart`, `chuming_coach.dart`, `chuming_launch_splash.dart`, `custom_song_import_sheet.dart`, `gesture_guide.dart`, `harmonica_guide.dart`, `liquid_glass_tab_bar.dart`, `microphone_permission_dialog.dart`, `motion_widgets.dart`, `pro_paywall_sheet.dart`, `song_score_report.dart`)
 - `android/app/src/main/kotlin/app/breathnote/breathnote/`
   - `MainActivity.kt`, `PitchDetector.kt`, `HarmonicaPitchEngine.kt`, `GuideTonePlayer.kt`
 - `ios/`
@@ -95,5 +95,5 @@ Both Android (`MainActivity.kt`) and iOS (`BreathnoteNativeBridge` in `ios/Runne
 - **iOS CI / macOS scripts**: Build and shared Xcode CAS caching are driven by `scripts/build_ios.sh`, `scripts/configure_ios_cache.sh`, and `scripts/verify_worktree_cas_hit.sh` (used by `.github/workflows/ios.yml`).
 - **Required checks before finishing any code or build change**:
   1. `flutter analyze` — must return `No issues found!`
-  2. `flutter test` — all tests in `test/` must pass (currently `105` tests)
+  2. `flutter test` — all tests in `test/` must pass (currently `107` tests)
   3. If Android native code, manifests, Gradle, or versions changed: build `flutter build apk --release` and verify `package`, `versionCode`, `versionName`, and signing certificate with `aapt2 dump badging` and `apksigner verify --print-certs`.
