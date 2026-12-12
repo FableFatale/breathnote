@@ -381,7 +381,9 @@ class _TunerScreenState extends State<TunerScreen>
                       fixedSize: const Size(40, 40),
                       padding: EdgeInsets.zero,
                       shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(14),
+                        borderRadius: BorderRadius.circular(
+                          PalermoTokens.radiusControl,
+                        ),
                       ),
                     ),
                     icon: const Icon(Icons.tune_rounded, size: 20),
@@ -489,6 +491,9 @@ class _TunerScreenState extends State<TunerScreen>
                               color: palette.primary,
                               fontWeight: FontWeight.w800,
                               fontFamily: 'monospace',
+                              fontFeatures: const [
+                                FontFeature.tabularFigures(),
+                              ],
                             ),
                           ),
                         ),
@@ -626,7 +631,9 @@ class _TunerScreenState extends State<TunerScreen>
                   child: FilledButton.icon(
                     style: FilledButton.styleFrom(
                       shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(18),
+                        borderRadius: BorderRadius.circular(
+                          PalermoTokens.radiusControl,
+                        ),
                       ),
                     ),
                     onPressed: _unsupported
@@ -857,6 +864,7 @@ class _PitchGaugeCard extends StatelessWidget {
                         color: statusAccent,
                         fontSize: 12.5,
                         fontWeight: FontWeight.w800,
+                        fontFeatures: const [FontFeature.tabularFigures()],
                       ),
                     ),
                   ),
@@ -916,6 +924,7 @@ class _PitchGaugeCard extends StatelessWidget {
                           fontFamily: 'monospace',
                           fontSize: 19,
                           fontWeight: FontWeight.w800,
+                          fontFeatures: const [FontFeature.tabularFigures()],
                         ),
                         children: [
                           TextSpan(
@@ -1153,13 +1162,6 @@ class _SensitivitySliderState extends State<_SensitivitySlider> {
                         color: palette.surface,
                         shape: BoxShape.circle,
                         border: Border.all(color: palette.primary, width: 3),
-                        boxShadow: [
-                          BoxShadow(
-                            color: palette.primary.withValues(alpha: 0.22),
-                            blurRadius: 6,
-                            offset: const Offset(0, 2),
-                          ),
-                        ],
                       ),
                     ),
                   ),
@@ -1438,7 +1440,7 @@ class _ChartFrame extends StatelessWidget {
       ),
       decoration: BoxDecoration(
         color: palette.surface,
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: BorderRadius.circular(PalermoTokens.radiusPanel),
         border: Border.all(color: palette.outline),
       ),
       child: Column(
@@ -1584,6 +1586,7 @@ class _UnifiedTenHoleCard extends StatelessWidget {
                           color: allClear ? palette.success : palette.primary,
                           fontSize: 11,
                           fontWeight: FontWeight.w800,
+                          fontFeatures: const [FontFeature.tabularFigures()],
                         ),
                       ),
                     ),
@@ -1699,13 +1702,14 @@ class _UnifiedTenHoleCard extends StatelessWidget {
                         fontFamily: 'monospace',
                         fontWeight: FontWeight.w800,
                         color: highlightColor ?? palette.text,
+                        fontFeatures: const [FontFeature.tabularFigures()],
                       ),
                     ),
                     const SizedBox(height: 1),
                     Text(
                       noteName,
                       style: TextStyle(
-                        fontSize: 9.5,
+                        fontSize: 10,
                         fontWeight: isActive || verified
                             ? FontWeight.w800
                             : FontWeight.w600,

@@ -8,10 +8,12 @@ import '../state/app_controller.dart';
 import '../theme/app_adaptive.dart';
 import '../theme/app_motion.dart';
 import '../theme/app_theme.dart';
+import '../widgets/brand_spec_showcase.dart';
 import '../widgets/cute_illustrations.dart';
 import '../widgets/harmonica_guide.dart' show showHarmonicaKeyPicker;
 import '../widgets/liquid_glass_tab_bar.dart';
 import '../widgets/pro_paywall_sheet.dart';
+import '../widgets/shared_widgets.dart';
 import 'help_screen.dart';
 import 'legal_document_screen.dart';
 import 'local_data_screen.dart';
@@ -255,15 +257,8 @@ class ProfileScreen extends StatelessWidget {
       children: [
         DecoratedBox(
           decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: [
-                palette.surface,
-                palette.primary.withValues(alpha: 0.045),
-              ],
-            ),
-            borderRadius: BorderRadius.circular(22),
+            color: palette.surface,
+            borderRadius: BorderRadius.circular(PalermoTokens.radiusPanel),
             border: Border.all(color: palette.outline),
           ),
           child: Padding(
@@ -271,26 +266,19 @@ class ProfileScreen extends StatelessWidget {
             child: Row(
               children: [
                 Container(
-                  width: 58,
-                  height: 58,
+                  width: 56,
+                  height: 56,
                   decoration: BoxDecoration(
-                    color: palette.surface,
+                    color: palette.surfaceHigh,
                     shape: BoxShape.circle,
                     border: Border.all(
-                      color: palette.primary.withValues(alpha: 0.28),
-                      width: 1.5,
+                      color: palette.controlBorder,
+                      width: 1.2,
                     ),
-                    boxShadow: [
-                      BoxShadow(
-                        color: palette.primary.withValues(alpha: 0.10),
-                        blurRadius: 10,
-                        offset: const Offset(0, 3),
-                      ),
-                    ],
                   ),
                   alignment: Alignment.center,
                   child: ChumingBird(
-                    size: 44,
+                    size: 42,
                     mood: controller.practiceDates.isNotEmpty
                         ? ChumingMood.celebrating
                         : ChumingMood.idle,
@@ -316,44 +304,36 @@ class ProfileScreen extends StatelessWidget {
             ),
           ),
         ),
-        const SizedBox(height: 16),
-        Row(
-          children: [
-            Expanded(
-              child: _Metric(
-                value: '${controller.practiceDates.length}',
-                label: strings.t('practiceDays'),
-                accentColor: palette.primary,
-              ),
+        const SizedBox(height: 14),
+        KpiCorridor(
+          items: [
+            KpiCorridorItem(
+              label: strings.t('practiceDays'),
+              value: '${controller.practiceDates.length}',
+              valueColor: palette.primary,
             ),
-            const SizedBox(width: 8),
-            Expanded(
-              child: _Metric(
-                value: '${controller.practiceMinutes}',
-                label: strings.t('practiceMinutes'),
-                suffix: strings.t('minuteUnit'),
-                accentColor: palette.success,
-              ),
+            KpiCorridorItem(
+              label: strings.t('practiceMinutes'),
+              value: '${controller.practiceMinutes}',
+              caption: strings.t('minuteUnit'),
+              valueColor: palette.success,
             ),
-            const SizedBox(width: 8),
-            Expanded(
-              child: _Metric(
-                value: '${controller.bestScore}',
-                label: strings.t('bestScore'),
-                suffix: '/ 100',
-                accentColor: palette.accent,
-              ),
+            KpiCorridorItem(
+              label: strings.t('bestScore'),
+              value: '${controller.bestScore}',
+              caption: '/ 100',
+              valueColor: palette.accent,
             ),
           ],
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: 14),
         Card(
           key: const Key('profile-pro-card'),
           color: controller.isProUnlocked
               ? palette.success.withValues(alpha: 0.08)
               : palette.primary.withValues(alpha: 0.07),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(20),
+            borderRadius: BorderRadius.circular(PalermoTokens.radiusPanel),
             side: BorderSide(
               color:
                   (controller.isProUnlocked ? palette.success : palette.primary)
@@ -562,6 +542,21 @@ class ProfileScreen extends StatelessWidget {
               ),
               const Divider(height: 1, indent: 18, endIndent: 18),
               ListTile(
+                key: const Key('brand-spec-setting'),
+                contentPadding: const EdgeInsets.symmetric(
+                  horizontal: 18,
+                  vertical: 2,
+                ),
+                leading: const Icon(Icons.design_services_outlined),
+                title: Text(strings.t('brandSpecTitle')),
+                trailing: Icon(
+                  Icons.chevron_right_rounded,
+                  color: palette.muted,
+                ),
+                onTap: () => unawaited(showBrandSpecSheet(context)),
+              ),
+              const Divider(height: 1, indent: 18, endIndent: 18),
+              ListTile(
                 key: const Key('help-setting'),
                 contentPadding: const EdgeInsets.symmetric(
                   horizontal: 18,
@@ -594,74 +589,6 @@ class ProfileScreen extends StatelessWidget {
           ),
         ),
       ],
-    );
-  }
-}
-
-class _Metric extends StatelessWidget {
-  const _Metric({
-    required this.value,
-    required this.label,
-    required this.accentColor,
-    this.suffix,
-  });
-
-  final String value;
-  final String label;
-  final Color accentColor;
-  final String? suffix;
-
-  @override
-  Widget build(BuildContext context) {
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 6),
-        child: Column(
-          children: [
-            Container(
-              width: 20,
-              height: 3.5,
-              decoration: BoxDecoration(
-                color: accentColor.withValues(alpha: 0.75),
-                borderRadius: BorderRadius.circular(999),
-              ),
-            ),
-            const SizedBox(height: 10),
-            Text.rich(
-              TextSpan(
-                text: value,
-                style: TextStyle(
-                  color: context.colors.primary,
-                  fontSize: 25,
-                  fontWeight: FontWeight.w800,
-                  fontFamily: 'monospace',
-                ),
-                children: [
-                  if (suffix != null)
-                    TextSpan(
-                      text: ' ${suffix!}',
-                      style: TextStyle(
-                        color: context.colors.muted,
-                        fontSize: 11,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 4),
-            SizedBox(
-              height: 34,
-              child: Text(
-                label,
-                maxLines: 2,
-                style: Theme.of(context).textTheme.bodySmall,
-                textAlign: TextAlign.center,
-              ),
-            ),
-          ],
-        ),
-      ),
     );
   }
 }

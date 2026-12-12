@@ -44,28 +44,16 @@ class ChumingCoachBanner extends StatelessWidget {
               child: DecoratedBox(
                 key: Key('coach-banner-$featureId'),
                 decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                    colors: [
-                      blueTokens.mutedFill,
-                      palette.surface,
-                    ],
+                  color: blueTokens.mutedFill,
+                  borderRadius: BorderRadius.circular(
+                    PalermoTokens.radiusPanel,
                   ),
-                  borderRadius: BorderRadius.circular(20),
                   border: Border.all(color: blueTokens.border),
-                  boxShadow: [
-                    BoxShadow(
-                      color: palette.primary.withValues(
-                        alpha: isDark ? 0.12 : 0.06,
-                      ),
-                      blurRadius: 14,
-                      offset: const Offset(0, 4),
-                    ),
-                  ],
                 ),
                 child: ClipRRect(
-                  borderRadius: BorderRadius.circular(20),
+                  borderRadius: BorderRadius.circular(
+                    PalermoTokens.radiusPanel,
+                  ),
                   child: CustomPaint(
                     painter: _CoachAcousticWatermarkPainter(
                       color: blueTokens.base.withValues(
@@ -87,15 +75,6 @@ class ChumingCoachBanner extends StatelessWidget {
                                 color: blueTokens.border,
                                 width: 1.2,
                               ),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: palette.primary.withValues(
-                                    alpha: 0.10,
-                                  ),
-                                  blurRadius: 8,
-                                  offset: const Offset(0, 2),
-                                ),
-                              ],
                             ),
                             alignment: Alignment.center,
                             child: ChumingBird(

@@ -45,7 +45,7 @@ class LiquidGlassNavMetrics {
         maxWidth: 420,
         scrimFadeAbove: 14,
         iconSize: 19,
-        labelFontSize: 9.5,
+        labelFontSize: 10.0,
       );
     }
 
@@ -381,27 +381,25 @@ class _LiquidGlassTabBarState extends State<LiquidGlassTabBar>
     final bottomInset = MediaQuery.paddingOf(context).bottom;
 
     final inactiveColor = highContrast
-        ? palette.text.withValues(alpha: 0.78)
-        : isDark
-        ? const Color(0xFFB4B7C2)
-        : const Color(0xFF5C606B);
+        ? palette.text.withValues(alpha: 0.82)
+        : palette.muted;
     final activeColor = palette.primary;
 
     final glassTopColor = highContrast
         ? palette.surface.withValues(alpha: 0.96)
         : isDark
-        ? const Color(0xFF33353D).withValues(alpha: 0.82)
-        : Colors.white.withValues(alpha: 0.86);
+        ? PalermoTokens.darkBgSecondary.withValues(alpha: 0.88)
+        : Colors.white.withValues(alpha: 0.90);
     final glassMidColor = highContrast
         ? palette.surface.withValues(alpha: 0.96)
         : isDark
-        ? const Color(0xFF23252A).withValues(alpha: 0.76)
-        : const Color(0xFFF7FAFF).withValues(alpha: 0.78);
+        ? PalermoTokens.darkBgPrimary.withValues(alpha: 0.84)
+        : PalermoTokens.lightBgSecondary.withValues(alpha: 0.86);
     final glassBottomColor = highContrast
         ? palette.surface.withValues(alpha: 0.96)
         : isDark
-        ? const Color(0xFF1B1C20).withValues(alpha: 0.84)
-        : const Color(0xFFEEF3FA).withValues(alpha: 0.84);
+        ? PalermoTokens.darkBgShell.withValues(alpha: 0.90)
+        : PalermoTokens.lightBgTertiary.withValues(alpha: 0.88);
 
     final dropletTopColor = highContrast
         ? palette.primary.withValues(alpha: isDark ? 0.28 : 0.16)

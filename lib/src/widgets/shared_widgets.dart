@@ -21,15 +21,35 @@ class SectionLabel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Text(
-      text,
-      style: TextStyle(
-        color: context.colors.accentInk,
-        fontSize: 11,
-        height: 1.8,
-        fontWeight: FontWeight.w800,
-        letterSpacing: 0,
-      ),
+    final palette = context.colors;
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(
+          '/',
+          style: TextStyle(
+            color: palette.primary,
+            fontSize: 11,
+            height: 1.4,
+            fontWeight: FontWeight.w800,
+          ),
+        ),
+        const SizedBox(width: 5),
+        Flexible(
+          child: Text(
+            text,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              color: palette.muted,
+              fontSize: 11,
+              height: 1.4,
+              fontWeight: FontWeight.w700,
+              letterSpacing: 0.6,
+            ),
+          ),
+        ),
+      ],
     );
   }
 }
@@ -41,12 +61,14 @@ class Pill extends StatelessWidget {
     this.icon,
     this.color,
     this.foreground,
+    this.borderColor,
   });
 
   final String label;
   final IconData? icon;
   final Color? color;
   final Color? foreground;
+  final Color? borderColor;
 
   @override
   Widget build(BuildContext context) {
@@ -55,24 +77,26 @@ class Pill extends StatelessWidget {
     return DecoratedBox(
       decoration: BoxDecoration(
         color: color ?? palette.surfaceHigh,
-        borderRadius: BorderRadius.circular(999),
+        borderRadius: BorderRadius.circular(PalermoTokens.radius6),
+        border: Border.all(color: borderColor ?? palette.outline),
       ),
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        padding: EdgeInsets.fromLTRB(icon != null ? 8 : 10, 5, 10, 5),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
             if (icon != null) ...[
-              Icon(icon, size: 16, color: resolvedForeground),
-              const SizedBox(width: 6),
+              Icon(icon, size: 14, color: resolvedForeground),
+              const SizedBox(width: 5),
             ],
             Text(
               label,
               style: TextStyle(
                 color: resolvedForeground,
-                fontSize: 12,
+                fontSize: 11,
                 fontWeight: FontWeight.w700,
                 letterSpacing: 0,
+                fontFeatures: const [FontFeature.tabularFigures()],
               ),
             ),
           ],
@@ -938,16 +962,16 @@ class HarmonicaKeyPill extends StatelessWidget {
     return Material(
       color: palette.surface,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(14),
-        side: BorderSide(color: palette.outline),
+        borderRadius: BorderRadius.circular(PalermoTokens.radiusControl),
+        side: BorderSide(color: palette.controlBorder),
       ),
       child: InkWell(
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(PalermoTokens.radiusControl),
         onTap: onTap,
         child: ConstrainedBox(
           constraints: const BoxConstraints(minHeight: 40),
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 7),
+            padding: const EdgeInsets.fromLTRB(10, 7, 8, 7),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
@@ -956,9 +980,10 @@ class HarmonicaKeyPill extends StatelessWidget {
                 Text(
                   context.strings.t('keyName', {'key': harmonicaKey}),
                   style: TextStyle(
-                    color: palette.primary,
+                    color: palette.text,
                     fontSize: 13,
-                    fontWeight: FontWeight.w800,
+                    fontWeight: FontWeight.w700,
+                    fontFeatures: const [FontFeature.tabularFigures()],
                   ),
                 ),
                 const SizedBox(width: 2),
@@ -1014,7 +1039,7 @@ class TabPageHeader extends StatelessWidget {
               decoration: BoxDecoration(
                 color: palette.surface,
                 shape: BoxShape.circle,
-                border: Border.all(color: palette.outline),
+                border: Border.all(color: palette.controlBorder),
               ),
               alignment: Alignment.center,
               child: ChumingBird(
@@ -1033,7 +1058,7 @@ class TabPageHeader extends StatelessWidget {
             overflow: TextOverflow.ellipsis,
             style: Theme.of(context).textTheme.headlineSmall?.copyWith(
               fontSize: 22,
-              letterSpacing: -0.3,
+              letterSpacing: -0.4,
             ),
           ),
         ),
@@ -1048,6 +1073,111 @@ class TabPageHeader extends StatelessWidget {
           trailingAction!,
         ],
       ],
+    );
+  }
+}
+
+/// Swiss Master v3.0 Continuous KPI Corridor primitive:
+/// Single-layer hairline container displaying tabular metrics separated by
+/// 1px vertical hairlines, replacing nested bento-box stat cards.
+@immutable
+class KpiCorridorItem {
+  const KpiCorridorItem({
+    required this.label,
+    required this.value,
+    this.valueColor,
+    this.caption,
+  });
+
+  final String label;
+  final String value;
+  final Color? valueColor;
+  final String? caption;
+}
+
+class KpiCorridor extends StatelessWidget {
+  const KpiCorridor({required this.items, super.key});
+
+  final List<KpiCorridorItem> items;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = context.colors;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: palette.surface,
+        borderRadius: BorderRadius.circular(PalermoTokens.radiusPanel),
+        border: Border.all(color: palette.outline),
+      ),
+      child: IntrinsicHeight(
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            for (var i = 0; i < items.length; i++) ...[
+              if (i > 0)
+                VerticalDivider(
+                  width: 1,
+                  thickness: 1,
+                  color: palette.outline,
+                ),
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 12,
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        items[i].label,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          color: palette.muted,
+                          fontSize: 11,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: Alignment.centerLeft,
+                        child: Text(
+                          items[i].value,
+                          maxLines: 1,
+                          style: TextStyle(
+                            color: items[i].valueColor ?? palette.text,
+                            fontSize: 18,
+                            height: 1.15,
+                            fontWeight: FontWeight.w700,
+                            letterSpacing: -0.3,
+                            fontFeatures: const [FontFeature.tabularFigures()],
+                          ),
+                        ),
+                      ),
+                      if (items[i].caption != null) ...[
+                        const SizedBox(height: 2),
+                        Text(
+                          items[i].caption!,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            color: palette.muted,
+                            fontSize: 10,
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ],
+        ),
+      ),
     );
   }
 }

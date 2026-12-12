@@ -184,7 +184,7 @@ class _ProPaywallSheetBodyState extends State<_ProPaywallSheetBody> {
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
                 color: palette.primary.withValues(alpha: 0.07),
-                borderRadius: BorderRadius.circular(18),
+                borderRadius: BorderRadius.circular(12),
                 border: Border.all(
                   color: palette.primary.withValues(alpha: 0.35),
                   width: 1.5,

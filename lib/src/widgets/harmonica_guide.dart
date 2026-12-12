@@ -639,7 +639,7 @@ class _GuideDiagram extends StatelessWidget {
       ),
       decoration: BoxDecoration(
         color: palette.surface,
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(12),
         border: Border.all(color: palette.outline),
       ),
       child: Column(
@@ -710,7 +710,7 @@ class _GuideKeyCover extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
       decoration: BoxDecoration(
         color: palette.surface,
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(12),
         border: Border.all(color: palette.outline),
       ),
       child: Column(
@@ -720,7 +720,7 @@ class _GuideKeyCover extends StatelessWidget {
             padding: const EdgeInsets.symmetric(vertical: 18),
             decoration: BoxDecoration(
               color: palette.surfaceHigh,
-              borderRadius: BorderRadius.circular(16),
+              borderRadius: BorderRadius.circular(10),
               border: Border.all(color: palette.outline),
             ),
             child: Text(

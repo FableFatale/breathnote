@@ -1000,10 +1000,10 @@ void main() {
 
     final context = tester.element(find.byType(Scaffold).first);
     expect(Theme.of(context).brightness, Brightness.dark);
-    expect(context.colors.background, const Color(0xFF18181A));
-    expect(context.colors.surface, const Color(0xFF222224));
-    expect(context.colors.primary, const Color(0xFF6FA8FF));
-    expect(context.colors.accent, const Color(0xFFF2B272));
+    expect(context.colors.background, const Color(0xFF090A0F));
+    expect(context.colors.surface, const Color(0xFF161922));
+    expect(context.colors.primary, const Color(0xFF3B82F6));
+    expect(context.colors.accent, const Color(0xFFFB923C));
 
     await tester.tap(find.text('调音'));
     await tester.pumpAndSettle();
@@ -4311,6 +4311,58 @@ void main() {
             findsOneWidget,
           );
           expect(find.text(entry.value), findsOneWidget);
+
+          await tester.pumpWidget(const SizedBox.shrink());
+          await tester.pumpAndSettle();
+        } finally {
+          FlutterError.onError = previousOnError;
+          controller.dispose();
+        }
+        expect(errors, isEmpty, reason: '[${entry.key}] ${errors.join('\n')}');
+      }
+    },
+  );
+
+  testWidgets(
+    'BrandSpecShowcase opens from ProfileScreen and renders across zh, en, and ja without overflow at 280x640',
+    (tester) async {
+      for (final entry in <String, ({String tab, String title})>{
+        'zh': (tab: '我的', title: '品牌视觉规范'),
+        'en': (tab: 'Me', title: 'Brand Design System'),
+        'ja': (tab: 'マイページ', title: 'ブランドデザイン仕様'),
+      }.entries) {
+        final errors = <String>[];
+        final previousOnError = FlutterError.onError;
+        FlutterError.onError = (details) {
+          errors.add(details.exceptionAsString());
+        };
+        final controller = AppController()..languageCode = entry.key;
+        try {
+          await pumpBreathnote(
+            tester,
+            controller: controller,
+            size: const Size(280, 640),
+            systemTextScale: 1.5,
+          );
+
+          await tester.tap(find.text(entry.value.tab));
+          await tester.pumpAndSettle();
+
+          await tester.dragUntilVisible(
+            find.byKey(const Key('brand-spec-setting')),
+            find.byType(ListView).first,
+            const Offset(0, -180),
+          );
+          await tester.pumpAndSettle();
+          await tester.tap(find.byKey(const Key('brand-spec-setting')));
+          await tester.pumpAndSettle();
+
+          expect(find.byKey(const Key('brand-spec-showcase')), findsOneWidget);
+          expect(find.text(entry.value.title), findsWidgets);
+
+          await tester.tap(find.byKey(const Key('brand-spec-close')));
+          await tester.pumpAndSettle();
+          expect(find.byKey(const Key('brand-spec-showcase')), findsNothing);
 
           await tester.pumpWidget(const SizedBox.shrink());
           await tester.pumpAndSettle();

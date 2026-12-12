@@ -165,22 +165,10 @@ class _SongsScreenState extends State<SongsScreen> {
                   onChooseKey: () => showHarmonicaKeyPicker(context),
                   trailingAction: DecoratedBox(
                     decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        begin: Alignment.topLeft,
-                        end: Alignment.bottomRight,
-                        colors: [
-                          const Color(0xFF5B93FF),
-                          palette.primary,
-                        ],
+                      color: palette.primary,
+                      borderRadius: BorderRadius.circular(
+                        PalermoTokens.radiusControl,
                       ),
-                      borderRadius: BorderRadius.circular(14),
-                      boxShadow: [
-                        BoxShadow(
-                          color: palette.primary.withValues(alpha: 0.24),
-                          blurRadius: 10,
-                          offset: const Offset(0, 3),
-                        ),
-                      ],
                     ),
                     child: IconButton(
                       key: const Key('add-custom-song'),
@@ -192,7 +180,9 @@ class _SongsScreenState extends State<SongsScreen> {
                         fixedSize: const Size(40, 40),
                         padding: EdgeInsets.zero,
                         shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(14),
+                          borderRadius: BorderRadius.circular(
+                            PalermoTokens.radiusControl,
+                          ),
                         ),
                       ),
                       icon: const Icon(Icons.add_rounded),
@@ -225,7 +215,7 @@ class _SongsScreenState extends State<SongsScreen> {
                   elevation: const WidgetStatePropertyAll(0),
                   backgroundColor: WidgetStatePropertyAll(palette.surface),
                   side: WidgetStatePropertyAll(
-                    BorderSide(color: palette.outline),
+                    BorderSide(color: palette.controlBorder),
                   ),
                 ),
                 const SizedBox(height: 12),
@@ -381,7 +371,9 @@ class _SongIconPickerSheet extends StatelessWidget {
                     width: 72,
                     child: InkWell(
                       key: Key('pick-song-icon-${preset.id}'),
-                      borderRadius: BorderRadius.circular(14),
+                      borderRadius: BorderRadius.circular(
+                        PalermoTokens.radiusPanel,
+                      ),
                       onTap: () async {
                         unawaited(AppHaptics.reedResonance(context));
                         await appController.setSongIcon(song.id, preset.id);
@@ -626,6 +618,9 @@ class _SongTile extends StatelessWidget {
                                             fontSize: 11,
                                             fontWeight: FontWeight.w700,
                                             color: palette.muted,
+                                            fontFeatures: const [
+                                              FontFeature.tabularFigures(),
+                                            ],
                                           ),
                                         ),
                                       ],
@@ -673,6 +668,9 @@ class _SongTile extends StatelessWidget {
                                               fontSize: 10.5,
                                               fontWeight: FontWeight.w700,
                                               color: palette.primary,
+                                              fontFeatures: const [
+                                                FontFeature.tabularFigures(),
+                                              ],
                                             ),
                                           ),
                                         ],
@@ -782,7 +780,9 @@ class _SongScoreHistorySheet extends StatelessWidget {
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
                     color: palette.surfaceHigh.withValues(alpha: 0.65),
-                    borderRadius: BorderRadius.circular(14),
+                    borderRadius: BorderRadius.circular(
+                      PalermoTokens.radiusPanel,
+                    ),
                     border: Border.all(color: palette.outline),
                   ),
                   child: Column(

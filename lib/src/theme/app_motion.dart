@@ -3,12 +3,19 @@ import 'package:flutter/material.dart';
 import '../state/app_controller.dart';
 
 abstract final class AppMotion {
+  // Swiss Master v3.0 3-tier kinetics (`110ms / 180ms / 280ms`).
+  static const micro = Duration(milliseconds: 110);
+  static const comp = Duration(milliseconds: 180);
+  static const layout = Duration(milliseconds: 280);
+  static const swissCurve = Cubic(0.16, 1.0, 0.3, 1.0);
+
+  // Legacy duration tokens preserved for backward compatibility with tests.
   static const fast = Duration(milliseconds: 160);
   static const base = Duration(milliseconds: 240);
   static const slow = Duration(milliseconds: 420);
   static const breathing = Duration(milliseconds: 2400);
 
-  static const standardCurve = Curves.easeOutCubic;
+  static const standardCurve = swissCurve;
   static const sheetCurve = Cubic(0.32, 0.72, 0, 1);
 
   static bool isReduced(BuildContext context) {

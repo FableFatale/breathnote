@@ -4,10 +4,11 @@ import 'palermo_tokens.dart';
 
 export 'palermo_tokens.dart';
 
-const _lightPrimary = Color(0xFF376CFF);
-const _lightAccent = Color(0xFFFE6E00);
-const _darkPrimary = Color(0xFF6FA8FF);
-const _darkAccent = Color(0xFFF2B272);
+// Scheme B Institutional Cobalt & Acoustic Draw accent anchors.
+const _lightPrimary = Color(0xFF2563EB);
+const _lightAccent = Color(0xFFEA580C);
+const _darkPrimary = Color(0xFF3B82F6);
+const _darkAccent = Color(0xFFFB923C);
 
 @immutable
 class AppPalette extends ThemeExtension<AppPalette> {
@@ -25,40 +26,43 @@ class AppPalette extends ThemeExtension<AppPalette> {
     required this.warning,
     required this.danger,
     required this.outline,
+    this.controlBorder = PalermoTokens.lightBorderHard,
   });
 
-  /// Palermo Light Mode Palette (`palermo.tryprofound.com/docs/colors`)
+  /// Scheme B Light Mode Palette (Institutional Cool Gray)
   static const light = AppPalette(
-    background: PalermoTokens.lightBgSecondary, // #FAFAFA
+    background: PalermoTokens.lightBgSecondary, // #F7F8FA
     surface: PalermoTokens.lightBgPrimary, // #FFFFFF
-    surfaceHigh: PalermoTokens.lightBgTertiary, // #F5F5F5
-    primary: _lightPrimary, // #376CFF
+    surfaceHigh: PalermoTokens.lightBgTertiary, // #EEF0F4
+    primary: _lightPrimary, // #2563EB
     onPrimary: Color(0xFFFFFFFF),
-    accent: _lightAccent, // #FE6E00
-    accentInk: Color(0xFF1B3EA7),
-    text: PalermoTokens.lightTextPrimary, // #18181A
-    muted: PalermoTokens.lightTextSecondary, // #787878
-    success: Color(0xFF15B462), // #15B462
-    warning: Color(0xFFF99C00), // #F99C00
-    danger: Color(0xFFFF5F57), // #FF5F57
-    outline: PalermoTokens.lightBorder, // #EBEBEB
+    accent: _lightAccent, // #EA580C
+    accentInk: Color(0xFF1D4ED8),
+    text: PalermoTokens.lightTextPrimary, // #111318
+    muted: PalermoTokens.lightTextSecondary, // #525866
+    success: Color(0xFF16A34A), // #16A34A
+    warning: Color(0xFFB45309), // #B45309
+    danger: Color(0xFFB91C1C), // #B91C1C
+    outline: PalermoTokens.lightBorder, // #E2E5EC
+    controlBorder: PalermoTokens.lightBorderHard, // #8C94A6
   );
 
-  /// Palermo Dark Mode Palette
+  /// Scheme B Dark Mode Palette (Institutional Obsidian)
   static const dark = AppPalette(
-    background: Color(0xFF18181A),
-    surface: Color(0xFF222224),
-    surfaceHigh: Color(0xFF2A2A2D),
-    primary: _darkPrimary,
-    onPrimary: Color(0xFF101319),
-    accent: _darkAccent,
-    accentInk: _darkPrimary,
-    text: Color(0xFFF2F0EC),
-    muted: Color(0xFFAAA7A3),
-    success: _darkPrimary,
-    warning: _darkAccent,
-    danger: Color(0xFFF08AB8),
-    outline: Color(0x12FFFFFF),
+    background: PalermoTokens.darkBgBase, // #090A0F
+    surface: PalermoTokens.darkBgPrimary, // #161922
+    surfaceHigh: PalermoTokens.darkBgSecondary, // #1C202B
+    primary: _darkPrimary, // #3B82F6
+    onPrimary: Color(0xFFFFFFFF),
+    accent: _darkAccent, // #FB923C
+    accentInk: Color(0xFF93C5FD),
+    text: PalermoTokens.darkTextPrimary, // #F4F5F7
+    muted: PalermoTokens.darkTextSecondary, // #8B93A7
+    success: Color(0xFF22C55E), // #22C55E
+    warning: Color(0xFFF59E0B), // #F59E0B
+    danger: Color(0xFFDC2626), // #DC2626
+    outline: PalermoTokens.darkBorder, // #262B38
+    controlBorder: PalermoTokens.darkBorderHard, // #525B70
   );
 
   final Color background;
@@ -75,6 +79,10 @@ class AppPalette extends ThemeExtension<AppPalette> {
   final Color danger;
   final Color outline;
 
+  /// WCAG 1.4.11 >= 3.0:1 border reserved for interactive controls
+  /// (inputs, buttons, filter pills), distinct from structural [outline] hairlines.
+  final Color controlBorder;
+
   @override
   AppPalette copyWith({
     Color? background,
@@ -90,6 +98,7 @@ class AppPalette extends ThemeExtension<AppPalette> {
     Color? warning,
     Color? danger,
     Color? outline,
+    Color? controlBorder,
   }) {
     return AppPalette(
       background: background ?? this.background,
@@ -105,6 +114,7 @@ class AppPalette extends ThemeExtension<AppPalette> {
       warning: warning ?? this.warning,
       danger: danger ?? this.danger,
       outline: outline ?? this.outline,
+      controlBorder: controlBorder ?? this.controlBorder,
     );
   }
 
@@ -125,6 +135,7 @@ class AppPalette extends ThemeExtension<AppPalette> {
       warning: Color.lerp(warning, other.warning, t)!,
       danger: Color.lerp(danger, other.danger, t)!,
       outline: Color.lerp(outline, other.outline, t)!,
+      controlBorder: Color.lerp(controlBorder, other.controlBorder, t)!,
     );
   }
 
@@ -174,12 +185,14 @@ abstract final class AppTheme {
     required bool highContrast,
     required bool reduceMotion,
   }) {
+    final isDark = brightness == Brightness.dark;
     final textColor = highContrast
-        ? brightness == Brightness.dark
+        ? isDark
               ? Colors.white
               : Colors.black
         : palette.text;
-    final outline = highContrast ? palette.muted : palette.outline;
+    final outline = highContrast ? palette.controlBorder : palette.outline;
+    final controlBorder = highContrast ? textColor : palette.controlBorder;
     final scheme =
         ColorScheme.fromSeed(
           seedColor: palette.primary,
@@ -194,7 +207,7 @@ abstract final class AppTheme {
           onPrimary: palette.onPrimary,
           secondary: palette.primary,
           onSecondary: palette.onPrimary,
-          primaryContainer: palette.primary.withValues(alpha: 0.10),
+          primaryContainer: palette.primary.withValues(alpha: 0.12),
           onPrimaryContainer: textColor,
           surface: palette.surface,
           onSurface: textColor,
@@ -204,8 +217,11 @@ abstract final class AppTheme {
           surfaceContainerHigh: palette.surfaceHigh,
           surfaceContainerHighest: palette.surfaceHigh,
           outline: outline,
+          outlineVariant: outline,
           error: palette.danger,
         );
+
+    const tabularFeatures = [FontFeature.tabularFigures()];
 
     return ThemeData(
       useMaterial3: true,
@@ -227,10 +243,11 @@ abstract final class AppTheme {
         displayLarge: TextStyle(
           color: textColor,
           fontFamily: 'MingjieSans',
-          fontSize: 60,
+          fontSize: 56,
           height: 1.0,
           fontWeight: FontWeight.w700,
           letterSpacing: -1.0,
+          fontFeatures: tabularFeatures,
         ),
         displaySmall: TextStyle(
           color: textColor,
@@ -238,7 +255,8 @@ abstract final class AppTheme {
           fontSize: 28,
           height: 1.2,
           fontWeight: FontWeight.w700,
-          letterSpacing: -0.25,
+          letterSpacing: -0.4,
+          fontFeatures: tabularFeatures,
         ),
         headlineSmall: TextStyle(
           color: textColor,
@@ -246,7 +264,7 @@ abstract final class AppTheme {
           fontSize: 20,
           height: 1.3,
           fontWeight: FontWeight.w700,
-          letterSpacing: -0.25,
+          letterSpacing: -0.3,
         ),
         titleLarge: TextStyle(
           color: textColor,
@@ -259,10 +277,10 @@ abstract final class AppTheme {
         titleMedium: TextStyle(
           color: textColor,
           fontFamily: 'MingjieSans',
-          fontSize: 18,
-          height: 1.33,
+          fontSize: 16,
+          height: 1.35,
           fontWeight: FontWeight.w700,
-          letterSpacing: -0.25,
+          letterSpacing: -0.2,
         ),
         bodyMedium: TextStyle(
           color: textColor,
@@ -274,7 +292,7 @@ abstract final class AppTheme {
         bodySmall: TextStyle(
           color: palette.muted,
           fontSize: 12,
-          height: 1.4,
+          height: 1.45,
           fontWeight: FontWeight.w500,
           letterSpacing: 0,
         ),
@@ -291,30 +309,36 @@ abstract final class AppTheme {
         surfaceTintColor: Colors.transparent,
         margin: EdgeInsets.zero,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(PalermoTokens.radius20),
+          borderRadius: BorderRadius.circular(PalermoTokens.radiusPanel),
           side: BorderSide(color: outline),
         ),
       ),
       dialogTheme: DialogThemeData(
+        backgroundColor: palette.surface,
         elevation: 8,
-        shadowColor: const Color(0x1F000000),
+        shadowColor: const Color(0x26000000),
         surfaceTintColor: Colors.transparent,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(PalermoTokens.radius20),
+          borderRadius: BorderRadius.circular(PalermoTokens.radiusPanel),
+          side: BorderSide(color: outline),
         ),
       ),
       appBarTheme: AppBarTheme(
-        backgroundColor: palette.background,
+        backgroundColor: isDark
+            ? PalermoTokens.darkBgShell
+            : palette.background,
         foregroundColor: textColor,
         surfaceTintColor: Colors.transparent,
         centerTitle: false,
         elevation: 0,
+        scrolledUnderElevation: 0,
+        shape: Border(bottom: BorderSide(color: outline)),
         titleTextStyle: TextStyle(
           color: textColor,
           fontFamily: 'MingjieSans',
-          fontSize: 18,
+          fontSize: 16,
           fontWeight: FontWeight.w700,
-          letterSpacing: -0.25,
+          letterSpacing: -0.2,
         ),
       ),
       navigationBarTheme: NavigationBarThemeData(
@@ -348,17 +372,28 @@ abstract final class AppTheme {
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
           minimumSize: const Size(48, 48),
+          elevation: 0,
+          shadowColor: Colors.transparent,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(PalermoTokens.radius12),
+            borderRadius: BorderRadius.circular(PalermoTokens.radiusControl),
           ),
         ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
           minimumSize: const Size(48, 48),
-          side: BorderSide(color: outline),
+          foregroundColor: textColor,
+          side: BorderSide(color: controlBorder),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(PalermoTokens.radius12),
+            borderRadius: BorderRadius.circular(PalermoTokens.radiusControl),
+          ),
+        ),
+      ),
+      textButtonTheme: TextButtonThemeData(
+        style: TextButton.styleFrom(
+          minimumSize: const Size(44, 44),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(PalermoTokens.radiusControl),
           ),
         ),
       ),
@@ -366,7 +401,7 @@ abstract final class AppTheme {
         style: IconButton.styleFrom(
           minimumSize: const Size(48, 48),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(PalermoTokens.radius12),
+            borderRadius: BorderRadius.circular(PalermoTokens.radiusControl),
           ),
         ),
       ),
@@ -374,23 +409,44 @@ abstract final class AppTheme {
         filled: true,
         fillColor: palette.surface,
         contentPadding: const EdgeInsets.symmetric(
-          horizontal: 16,
-          vertical: 14,
+          horizontal: 14,
+          vertical: 12,
         ),
         border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(PalermoTokens.radius12),
-          borderSide: BorderSide(color: outline),
+          borderRadius: BorderRadius.circular(PalermoTokens.radiusControl),
+          borderSide: BorderSide(color: controlBorder),
         ),
         enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(PalermoTokens.radius12),
-          borderSide: BorderSide(color: outline),
+          borderRadius: BorderRadius.circular(PalermoTokens.radiusControl),
+          borderSide: BorderSide(color: controlBorder),
         ),
         focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(PalermoTokens.radius12),
-          borderSide: BorderSide(color: palette.primary, width: 2),
+          borderRadius: BorderRadius.circular(PalermoTokens.radiusControl),
+          borderSide: BorderSide(color: textColor, width: 1.5),
+        ),
+      ),
+      searchBarTheme: SearchBarThemeData(
+        elevation: const WidgetStatePropertyAll(0),
+        backgroundColor: WidgetStatePropertyAll(palette.surface),
+        surfaceTintColor: const WidgetStatePropertyAll(Colors.transparent),
+        side: WidgetStateProperty.resolveWith((states) {
+          if (states.contains(WidgetState.focused)) {
+            return BorderSide(color: textColor, width: 1.5);
+          }
+          return BorderSide(color: controlBorder);
+        }),
+        shape: WidgetStatePropertyAll(
+          RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(PalermoTokens.radiusControl),
+          ),
         ),
       ),
       dividerColor: outline,
+      dividerTheme: DividerThemeData(
+        color: outline,
+        thickness: 1,
+        space: 1,
+      ),
       sliderTheme: SliderThemeData(
         activeTrackColor: palette.primary,
         inactiveTrackColor: palette.surfaceHigh,
@@ -408,23 +464,30 @@ abstract final class AppTheme {
               ? palette.primary
               : palette.surfaceHigh;
         }),
+        trackOutlineColor: WidgetStateProperty.resolveWith((states) {
+          return states.contains(WidgetState.selected)
+              ? palette.primary
+              : controlBorder;
+        }),
       ),
       snackBarTheme: SnackBarThemeData(
         behavior: SnackBarBehavior.floating,
         backgroundColor: textColor,
         contentTextStyle: TextStyle(color: palette.background),
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(PalermoTokens.radius12),
+          borderRadius: BorderRadius.circular(PalermoTokens.radiusControl),
         ),
       ),
       bottomSheetTheme: BottomSheetThemeData(
         backgroundColor: palette.surface,
         surfaceTintColor: Colors.transparent,
         modalElevation: 8,
-        shadowColor: const Color(0x1F000000),
+        shadowColor: const Color(0x26000000),
         showDragHandle: true,
         shape: const RoundedRectangleBorder(
-          borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+          borderRadius: BorderRadius.vertical(
+            top: Radius.circular(PalermoTokens.radius16),
+          ),
         ),
       ),
     );

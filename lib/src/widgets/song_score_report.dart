@@ -503,7 +503,7 @@ class _SongScoreReportCardState extends State<SongScoreReportCard> {
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
         color: palette.accent.withValues(alpha: 0.08),
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(12),
         border: Border.all(color: palette.accent.withValues(alpha: 0.28)),
       ),
       child: Column(

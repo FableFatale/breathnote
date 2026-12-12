@@ -94,6 +94,9 @@ class LearnScreen extends StatelessWidget {
                               ?.copyWith(
                                 color: context.colors.muted,
                                 fontWeight: FontWeight.w700,
+                                fontFeatures: const [
+                                  FontFeature.tabularFigures(),
+                                ],
                               ),
                         ),
                       ],
@@ -345,15 +348,6 @@ class _TimelineLesson extends StatelessWidget {
                             ? palette.accent.withValues(alpha: 0.65)
                             : palette.outline,
                       ),
-                      boxShadow: active
-                          ? [
-                              BoxShadow(
-                                color: palette.primary.withValues(alpha: 0.18),
-                                blurRadius: 8,
-                                offset: const Offset(0, 2),
-                              ),
-                            ]
-                          : null,
                     ),
                     child: AnimatedSwitcher(
                       duration: AppMotion.duration(context, AppMotion.fast),
@@ -378,6 +372,9 @@ class _TimelineLesson extends StatelessWidget {
                                     : FontWeight.w700,
                                 fontSize: 13,
                                 fontFamily: 'monospace',
+                                fontFeatures: const [
+                                  FontFeature.tabularFigures(),
+                                ],
                               ),
                             ),
                     ),
@@ -428,29 +425,15 @@ class _TimelineLesson extends StatelessWidget {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     return DecoratedBox(
       decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [
-            palette.surface,
-            palette.primary.withValues(alpha: isDark ? 0.08 : 0.035),
-          ],
-        ),
-        borderRadius: BorderRadius.circular(22),
+        color: palette.surface,
+        borderRadius: BorderRadius.circular(PalermoTokens.radiusPanel),
         border: Border.all(
-          color: palette.primary.withValues(alpha: 0.50),
+          color: palette.primary.withValues(alpha: 0.55),
           width: 1.5,
         ),
-        boxShadow: [
-          BoxShadow(
-            color: palette.primary.withValues(alpha: isDark ? 0.16 : 0.10),
-            blurRadius: 18,
-            offset: const Offset(0, 6),
-          ),
-        ],
       ),
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(22),
+        borderRadius: BorderRadius.circular(PalermoTokens.radiusPanel),
         child: CustomPaint(
           painter: _HarmonicaCombWatermarkPainter(
             color: palette.primary.withValues(alpha: isDark ? 0.07 : 0.045),
@@ -460,7 +443,7 @@ class _TimelineLesson extends StatelessWidget {
             child: InkWell(
               key: Key('progressive-active-${lesson.id}'),
               onTap: onTap,
-              borderRadius: BorderRadius.circular(22),
+              borderRadius: BorderRadius.circular(PalermoTokens.radiusPanel),
               child: Padding(
                 padding: const EdgeInsets.all(16),
                 child: Column(
@@ -545,24 +528,10 @@ class _TimelineLesson extends StatelessWidget {
                         TapGesturePulse(
                           child: DecoratedBox(
                             decoration: BoxDecoration(
-                              gradient: LinearGradient(
-                                begin: Alignment.topLeft,
-                                end: Alignment.bottomRight,
-                                colors: [
-                                  const Color(0xFF5B93FF),
-                                  palette.primary,
-                                ],
+                              color: palette.primary,
+                              borderRadius: BorderRadius.circular(
+                                PalermoTokens.radiusControl,
                               ),
-                              borderRadius: BorderRadius.circular(16),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: palette.primary.withValues(
-                                    alpha: 0.30,
-                                  ),
-                                  blurRadius: 12,
-                                  offset: const Offset(0, 4),
-                                ),
-                              ],
                             ),
                             child: SizedBox(
                               width: 48,
@@ -628,15 +597,15 @@ class _TimelineLesson extends StatelessWidget {
     String title,
   ) {
     return Material(
-      color: palette.surface.withValues(alpha: 0.82),
+      color: palette.surface.withValues(alpha: 0.86),
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(PalermoTokens.radiusPanel),
         side: BorderSide(color: palette.success.withValues(alpha: 0.32)),
       ),
       child: InkWell(
         key: Key('progressive-completed-${lesson.id}'),
         onTap: onTap,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(PalermoTokens.radiusPanel),
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
           child: Row(
@@ -690,15 +659,15 @@ class _TimelineLesson extends StatelessWidget {
     String detail,
   ) {
     return Material(
-      color: palette.surface.withValues(alpha: 0.90),
+      color: palette.surface.withValues(alpha: 0.92),
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(PalermoTokens.radiusPanel),
         side: BorderSide(color: palette.outline),
       ),
       child: InkWell(
         key: Key('progressive-upcoming-${lesson.id}'),
         onTap: onTap,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(PalermoTokens.radiusPanel),
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
           child: Row(
@@ -756,15 +725,15 @@ class _TimelineLesson extends StatelessWidget {
     String title,
   ) {
     return Material(
-      color: palette.surface.withValues(alpha: 0.52),
+      color: palette.surface.withValues(alpha: 0.56),
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(PalermoTokens.radiusPanel),
         side: BorderSide(color: palette.outline),
       ),
       child: InkWell(
         key: Key('progressive-upcoming-${lesson.id}'),
         onTap: onTap,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(PalermoTokens.radiusPanel),
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
           child: Row(

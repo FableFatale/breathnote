@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
 
-/// Semantic color family from Palermo Design System (`palermo.tryprofound.com/docs/colors`)
+/// Semantic color family aligned with Swiss Master v3.0 / Geist `100-400-900`
+/// tiers (adapted from `trade-new` Scheme B for Breathnote / 初鸣).
 /// Each accent family provides 4 coordinated tokens:
-/// - [base]: Primary vibrant fill / icon color
-/// - [border]: Subtle hairline border tint
-/// - [mutedFill]: Soft background badge/pill fill
-/// - [emphasis]: High-contrast text / ink color on [mutedFill]
+/// - [base]: Primary vibrant fill / icon / active signal color
+/// - [border]: Subtle `1px` hairline border tint (`alpha-400` tier)
+/// - [mutedFill]: Soft background badge/pill fill (`100` tier)
+/// - [emphasis]: High-contrast text / ink color on [mutedFill] (`900` tier)
 @immutable
 class PalermoSemanticFamily {
   const PalermoSemanticFamily({
@@ -21,113 +22,129 @@ class PalermoSemanticFamily {
   final Color emphasis;
 }
 
-/// Complete Palermo Design System Tokens adapted for Breathnote (初鸣)
+/// Complete Scheme B Design System Tokens (Institutional Cool Gray & Obsidian)
+/// adapted for Breathnote (初鸣). Preserves `PalermoTokens` symbol names for
+/// full API compatibility across screens and widgets.
 abstract final class PalermoTokens {
-  // ── Light Mode Surfaces (`--color-bg-*`) ──────────────────────────
+  // ── Light Mode Surfaces (Institutional Cool Gray) ─────────────────
   static const lightBgBase = Color(0xFFFFFFFF);
   static const lightBgPrimary = Color(0xFFFFFFFF);
-  static const lightBgSecondary = Color(0xFFFAFAFA);
-  static const lightBgTertiary = Color(0xFFF5F5F5);
-  static const lightBgQuaternary = Color(0xFFE8E8E8);
+  static const lightBgSecondary = Color(0xFFF7F8FA);
+  static const lightBgTertiary = Color(0xFFEEF0F4);
+  static const lightBgQuaternary = Color(0xFFE4E7EE);
 
-  // ── Light Mode Foregrounds & Borders (`--color-text-*`, `--ds-border`) ──
-  static const lightTextPrimary = Color(0xFF18181A);
-  static const lightTextSecondary = Color(0xFF787878);
-  static const lightTextTertiary = Color(0xFF969696);
-  static const lightTextQuaternary = Color(0xFFB4B4B4);
-  static const lightBorder = Color(0xFFEBEBEB);
-  static const lightBorderHard = Color(0xFFD4D4D8);
+  // ── Light Mode Foregrounds & Borders ──────────────────────────────
+  static const lightTextPrimary = Color(0xFF111318);
+  static const lightTextSecondary = Color(0xFF525866);
+  static const lightTextTertiary = Color(0xFF6B7280);
+  static const lightTextQuaternary = Color(0xFF9CA3AF);
+  static const lightBorder = Color(0xFFE2E5EC); // 1px structural hairline
+  static const lightBorderHard = Color(0xFF8C94A6); // WCAG 1.4.11 >= 3.0:1
 
-  // ── Dark Mode Surfaces (`--ds-bg-*`) ──────────────────────────────
-  static const darkBgBase = Color(0xFF18181A);
-  static const darkBgPrimary = Color(0xFF222224);
-  static const darkBgSecondary = Color(0xFF27272A);
-  static const darkBgTertiary = Color(0xFF2E2E32);
-  static const darkBgQuaternary = Color(0xFF3F3F46);
+  // ── Dark Mode Surfaces (Institutional Obsidian) ───────────────────
+  static const darkBgBase = Color(0xFF090A0F);
+  static const darkBgShell = Color(0xFF11131A);
+  static const darkBgPrimary = Color(0xFF161922);
+  static const darkBgSecondary = Color(0xFF1C202B);
+  static const darkBgTertiary = Color(0xFF232836);
+  static const darkBgQuaternary = Color(0xFF2E3446);
 
   // ── Dark Mode Foregrounds & Borders ───────────────────────────────
-  static const darkTextPrimary = Color(0xFFF4F4F5);
-  static const darkTextSecondary = Color(0xFFA1A1AA);
-  static const darkTextTertiary = Color(0xFF71717A);
-  static const darkBorder = Color(0x14FFFFFF);
+  static const darkTextPrimary = Color(0xFFF4F5F7);
+  static const darkTextSecondary = Color(0xFF8B93A7);
+  static const darkTextTertiary = Color(0xFF6B7387);
+  static const darkBorder = Color(0xFF262B38); // 1px structural hairline
+  static const darkBorderHard = Color(0xFF525B70); // WCAG 1.4.11 >= 3.0:1
 
-  // ── Semantic Accent Families (Light Mode) ─────────────────────────
+  // ── Semantic Accent Families (Light Mode · Geist 100-400-900) ─────
+  /// One Accent Colour: Institutional Cobalt Blue (active state / blow ↑).
   static const blueLight = PalermoSemanticFamily(
-    base: Color(0xFF376CFF),
-    border: Color(0xFFE0EDFF),
+    base: Color(0xFF2563EB),
+    border: Color(0xFFBFDBFE),
     mutedFill: Color(0xFFEFF6FF),
-    emphasis: Color(0xFF1B3EA7),
+    emphasis: Color(0xFF1D4ED8),
   );
 
+  /// Emerald: In-tune lock (±10¢) / completed lesson.
   static const greenLight = PalermoSemanticFamily(
-    base: Color(0xFF15B462),
-    border: Color(0xFFC7F4D7),
-    mutedFill: Color(0xFFE6FBEC),
-    emphasis: Color(0xFF0D542B),
+    base: Color(0xFF16A34A),
+    border: Color(0xFFBBF7D0),
+    mutedFill: Color(0xFFF0FDF4),
+    emphasis: Color(0xFF15803D),
   );
 
+  /// Orange: Draw ↓ / streak counter.
   static const orangeLight = PalermoSemanticFamily(
-    base: Color(0xFFFE6E00),
-    border: Color(0xFFF7E4CB),
+    base: Color(0xFFEA580C),
+    border: Color(0xFFFED7AA),
     mutedFill: Color(0xFFFFF7ED),
-    emphasis: Color(0xFF9F2D00),
+    emphasis: Color(0xFFC2410C),
   );
 
+  /// Amber: Near-pitch guidance (10¢~25¢) / stale warning.
   static const amberLight = PalermoSemanticFamily(
-    base: Color(0xFFF99C00),
-    border: Color(0xFFF5ECC4),
-    mutedFill: Color(0xFFFFFBEB),
-    emphasis: Color(0xFF953D00),
+    base: Color(0xFFB45309),
+    border: Color(0xFFFDE68A),
+    mutedFill: Color(0xFFFEF8EC),
+    emphasis: Color(0xFF92400E),
   );
 
+  /// Decoupled Danger Crimson: Pitch off (>25¢) / destructive actions.
   static const redLight = PalermoSemanticFamily(
-    base: Color(0xFFFF5F57),
-    border: Color(0xFFFFE6E6),
+    base: Color(0xFFB91C1C),
+    border: Color(0xFFFECACA),
     mutedFill: Color(0xFFFEF2F2),
-    emphasis: Color(0xFF9F0712),
+    emphasis: Color(0xFF991B1B),
   );
 
   static const purpleLight = PalermoSemanticFamily(
-    base: Color(0xFF9747FF),
-    border: Color(0xFFF1E4FA),
+    base: Color(0xFF9333EA),
+    border: Color(0xFFE9D5FF),
     mutedFill: Color(0xFFFAF5FF),
-    emphasis: Color(0xFF59168B),
+    emphasis: Color(0xFF7E22CE),
   );
 
   static const cyanLight = PalermoSemanticFamily(
-    base: Color(0xFF00B5BC),
-    border: Color(0xFFC7EDEF),
-    mutedFill: Color(0xFFE6FAFA),
-    emphasis: Color(0xFF006469),
+    base: Color(0xFF0891B2),
+    border: Color(0xFFCFFAFE),
+    mutedFill: Color(0xFFECFEFF),
+    emphasis: Color(0xFF0E7490),
   );
 
-  // ── Semantic Accent Families (Dark Mode) ──────────────────────────
+  // ── Semantic Accent Families (Dark Mode · Obsidian 100-400-900) ───
   static const blueDark = PalermoSemanticFamily(
-    base: Color(0xFF5E9EFF),
-    border: Color(0xFF28467A),
-    mutedFill: Color(0xFF17233B),
-    emphasis: Color(0xFF99C2FF),
+    base: Color(0xFF3B82F6),
+    border: Color(0xFF1E3A5F),
+    mutedFill: Color(0xFF101D35),
+    emphasis: Color(0xFF93C5FD),
   );
 
   static const greenDark = PalermoSemanticFamily(
-    base: Color(0xFF60F178),
-    border: Color(0xFF1E542B),
-    mutedFill: Color(0xFF122B18),
-    emphasis: Color(0xFF98F7A7),
+    base: Color(0xFF22C55E),
+    border: Color(0xFF14532D),
+    mutedFill: Color(0xFF092117),
+    emphasis: Color(0xFF86EFAC),
   );
 
   static const orangeDark = PalermoSemanticFamily(
-    base: Color(0xFFFF8940),
-    border: Color(0xFF613417),
-    mutedFill: Color(0xFF2E190B),
-    emphasis: Color(0xFFFFB380),
+    base: Color(0xFFFB923C),
+    border: Color(0xFF5C2D12),
+    mutedFill: Color(0xFF2A1508),
+    emphasis: Color(0xFFFDBA74),
+  );
+
+  static const amberDark = PalermoSemanticFamily(
+    base: Color(0xFFF59E0B),
+    border: Color(0xFF5E450B),
+    mutedFill: Color(0xFF281800),
+    emphasis: Color(0xFFFCD34D),
   );
 
   static const redDark = PalermoSemanticFamily(
-    base: Color(0xFFFF6369),
-    border: Color(0xFF632427),
-    mutedFill: Color(0xFF301214),
-    emphasis: Color(0xFFFFA1A4),
+    base: Color(0xFFDC2626),
+    border: Color(0xFF5C1D20),
+    mutedFill: Color(0xFF2A0E11),
+    emphasis: Color(0xFFFCA5A5),
   );
 
   static PalermoSemanticFamily blue(bool isDark) =>
@@ -136,24 +153,30 @@ abstract final class PalermoTokens {
       isDark ? greenDark : greenLight;
   static PalermoSemanticFamily orange(bool isDark) =>
       isDark ? orangeDark : orangeLight;
+  static PalermoSemanticFamily amber(bool isDark) =>
+      isDark ? amberDark : amberLight;
   static PalermoSemanticFamily red(bool isDark) =>
       isDark ? redDark : redLight;
 
-  // ── 10-Hole Chromatic Spectrum (Palermo Workflow Palette) ─────────
+  // ── 10-Hole Chromatic Spectrum (Restrained Acoustic Palette) ──────
   static const List<Color> holeSpectrum = [
-    Color(0xFFFF5F57), // Hole 1 - Coral Red
-    Color(0xFFFE6E00), // Hole 2 - Warm Orange
-    Color(0xFFF99C00), // Hole 3 - Golden Amber
-    Color(0xFF15B462), // Hole 4 - Emerald Green (First Note C5)
-    Color(0xFF00B5BC), // Hole 5 - Teal Cyan
-    Color(0xFF3080FF), // Hole 6 - Sky Blue
-    Color(0xFF376CFF), // Hole 7 - Profound Blue
-    Color(0xFF6366F1), // Hole 8 - Indigo
-    Color(0xFF9747FF), // Hole 9 - Vivid Purple
-    Color(0xFFF57FA7), // Hole 10 - Rose Pink
+    Color(0xFFDC2626), // Hole 1 - Crimson
+    Color(0xFFEA580C), // Hole 2 - Warm Orange
+    Color(0xFFD97706), // Hole 3 - Amber
+    Color(0xFF16A34A), // Hole 4 - Emerald (First Note C5)
+    Color(0xFF0891B2), // Hole 5 - Cyan
+    Color(0xFF0284C7), // Hole 6 - Sky Cobalt
+    Color(0xFF2563EB), // Hole 7 - Institutional Cobalt
+    Color(0xFF4F46E5), // Hole 8 - Indigo
+    Color(0xFF9333EA), // Hole 9 - Signal Violet
+    Color(0xFFDB2777), // Hole 10 - Rose
   ];
 
-  // ── Border Radii (`--radius-*`) ───────────────────────────────────
+  // ── Converged Border Radii (0 / 10 / 12 primary tiers) ────────────
+  static const double radiusCardless = 0;
+  static const double radiusControl = 10;
+  static const double radiusPanel = 12;
+
   static const double radius4 = 4;
   static const double radius6 = 6;
   static const double radius8 = 8;
@@ -164,29 +187,29 @@ abstract final class PalermoTokens {
   static const double radius24 = 24;
   static const double radiusFull = 9999;
 
-  // ── Palermo Surface Shadows (`--shadow-low`, `--shadow-medium`) ───
+  // ── Floating-Only Surface Shadows (Above-the-page layers only) ────
   static const List<BoxShadow> shadowLowLight = [
     BoxShadow(
-      color: Color(0x06000000),
-      blurRadius: 2,
+      color: Color(0x0A0F172A),
+      blurRadius: 4,
       offset: Offset(0, 1),
     ),
     BoxShadow(
-      color: Color(0x08000000),
-      blurRadius: 6,
-      offset: Offset(0, 2),
+      color: Color(0x0F0F172A),
+      blurRadius: 12,
+      offset: Offset(0, 4),
     ),
   ];
 
   static const List<BoxShadow> shadowMediumLight = [
     BoxShadow(
-      color: Color(0x0A000000),
-      blurRadius: 12,
-      offset: Offset(0, 4),
+      color: Color(0x140F172A),
+      blurRadius: 20,
+      offset: Offset(0, 8),
     ),
     BoxShadow(
-      color: Color(0x05000000),
-      blurRadius: 2,
+      color: Color(0x0A0F172A),
+      blurRadius: 4,
       offset: Offset(0, 1),
     ),
   ];
