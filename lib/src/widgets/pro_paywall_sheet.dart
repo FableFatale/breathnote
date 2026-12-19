@@ -34,11 +34,29 @@ class _ProPaywallSheetBody extends StatefulWidget {
 
 class _ProPaywallSheetBodyState extends State<_ProPaywallSheetBody> {
   bool _busy = false;
+  bool _checkedBilling = false;
+  bool? _billingAvailable;
   String? _feedback;
   bool _feedbackPositive = false;
 
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_checkedBilling) return;
+    _checkedBilling = true;
+    unawaited(_checkBillingAvailability());
+  }
+
+  Future<void> _checkBillingAvailability() async {
+    final available = await AppScope.read(context).isBillingAvailable();
+    if (!mounted) return;
+    setState(() {
+      _billingAvailable = available;
+    });
+  }
+
   Future<void> _buyPro() async {
-    if (_busy) return;
+    if (_busy || _billingAvailable != true) return;
     setState(() {
       _busy = true;
       _feedback = null;
@@ -64,7 +82,7 @@ class _ProPaywallSheetBodyState extends State<_ProPaywallSheetBody> {
   }
 
   Future<void> _restorePro() async {
-    if (_busy) return;
+    if (_busy || _billingAvailable != true) return;
     setState(() {
       _busy = true;
       _feedback = null;
@@ -94,9 +112,13 @@ class _ProPaywallSheetBodyState extends State<_ProPaywallSheetBody> {
     final controller = AppScope.of(context);
     final strings = context.strings;
     final palette = context.colors;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final amber = PalermoTokens.amber(isDark);
     final textTheme = Theme.of(context).textTheme;
     final pagePadding = AppAdaptive.pagePadding(context);
-    final hasIntroOffer = controller.hasActiveIntroOffer;
+    final billingAvailable = _billingAvailable == true;
+    final billingUnavailable = _billingAvailable == false;
+    final hasIntroOffer = billingAvailable && controller.hasActiveIntroOffer;
     final hoursLeft = controller.introOfferRemaining.inHours.clamp(1, 48);
 
     final benefits = [
@@ -113,7 +135,7 @@ class _ProPaywallSheetBodyState extends State<_ProPaywallSheetBody> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            // Early-bird badge + bird mascot
+            // Early-bird / availability badge + bird mascot
             Row(
               children: [
                 Container(
@@ -135,28 +157,49 @@ class _ProPaywallSheetBodyState extends State<_ProPaywallSheetBody> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 8,
-                          vertical: 3,
-                        ),
-                        decoration: BoxDecoration(
-                          color: palette.accent.withValues(alpha: 0.14),
-                          borderRadius: BorderRadius.circular(999),
-                        ),
-                        child: Text(
-                          key: const Key('paywall-offer-badge'),
-                          hasIntroOffer
-                              ? strings.t('proOffer48hBadge', {
-                                  'hours': hoursLeft,
-                                })
-                              : strings.t('proStandardBadge'),
-                          style: textTheme.labelSmall?.copyWith(
-                            color: palette.accent,
-                            fontWeight: FontWeight.w800,
+                      if (billingAvailable)
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 3,
+                          ),
+                          decoration: BoxDecoration(
+                            color: palette.accent.withValues(alpha: 0.14),
+                            borderRadius: BorderRadius.circular(999),
+                          ),
+                          child: Text(
+                            key: const Key('paywall-offer-badge'),
+                            hasIntroOffer
+                                ? strings.t('proOffer48hBadge', {
+                                    'hours': hoursLeft,
+                                  })
+                                : strings.t('proStandardBadge'),
+                            style: textTheme.labelSmall?.copyWith(
+                              color: palette.accent,
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                        )
+                      else if (billingUnavailable)
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 3,
+                          ),
+                          decoration: BoxDecoration(
+                            color: amber.mutedFill,
+                            borderRadius: BorderRadius.circular(999),
+                            border: Border.all(color: amber.border),
+                          ),
+                          child: Text(
+                            key: const Key('paywall-unavailable-badge'),
+                            strings.t('proBillingUnavailableBadge'),
+                            style: textTheme.labelSmall?.copyWith(
+                              color: amber.emphasis,
+                              fontWeight: FontWeight.w800,
+                            ),
                           ),
                         ),
-                      ),
                       const SizedBox(height: 6),
                       Text(
                         strings.t('proTitle'),
@@ -259,6 +302,47 @@ class _ProPaywallSheetBodyState extends State<_ProPaywallSheetBody> {
                 ),
               ),
 
+            if (billingUnavailable) ...[
+              const SizedBox(height: 4),
+              Container(
+                key: const Key('paywall-unavailable-banner'),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 10,
+                ),
+                decoration: BoxDecoration(
+                  color: amber.mutedFill,
+                  borderRadius: BorderRadius.circular(PalermoTokens.radiusPanel),
+                  border: Border.all(color: amber.border),
+                ),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.only(top: 1),
+                      child: Icon(
+                        Icons.info_outline_rounded,
+                        size: 18,
+                        color: amber.base,
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        strings.t('proBillingUnavailableNotice'),
+                        style: textTheme.bodySmall?.copyWith(
+                          color: amber.emphasis,
+                          fontWeight: FontWeight.w600,
+                          height: 1.4,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 10),
+            ],
+
             if (_feedback != null) ...[
               const SizedBox(height: 4),
               Container(
@@ -286,7 +370,7 @@ class _ProPaywallSheetBodyState extends State<_ProPaywallSheetBody> {
             const SizedBox(height: 6),
             FilledButton(
               key: const Key('paywall-buy-pro'),
-              onPressed: _busy ? null : _buyPro,
+              onPressed: (_busy || !billingAvailable) ? null : _buyPro,
               style: FilledButton.styleFrom(
                 minimumSize: const Size.fromHeight(50),
               ),
@@ -297,7 +381,9 @@ class _ProPaywallSheetBodyState extends State<_ProPaywallSheetBody> {
                       child: CircularProgressIndicator(strokeWidth: 2.2),
                     )
                   : Text(
-                      hasIntroOffer
+                      billingUnavailable
+                          ? strings.t('proBuyUnavailableBtn')
+                          : hasIntroOffer
                           ? strings.t('proBuyButton')
                           : strings.t('proBuyStandardBtn'),
                     ),
@@ -305,7 +391,7 @@ class _ProPaywallSheetBodyState extends State<_ProPaywallSheetBody> {
             const SizedBox(height: 8),
             TextButton(
               key: const Key('paywall-restore'),
-              onPressed: _busy ? null : _restorePro,
+              onPressed: (_busy || !billingAvailable) ? null : _restorePro,
               style: TextButton.styleFrom(
                 minimumSize: const Size.fromHeight(44),
               ),

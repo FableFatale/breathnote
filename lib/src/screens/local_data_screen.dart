@@ -10,10 +10,11 @@ import '../services/share_service.dart';
 import '../state/app_controller.dart';
 import '../theme/app_motion.dart';
 import '../theme/app_theme.dart';
+import '../widgets/danger_confirm_dialog.dart';
 import '../widgets/shared_widgets.dart';
 import 'legal_document_screen.dart';
 
-class LocalDataScreen extends StatelessWidget {
+class LocalDataScreen extends StatefulWidget {
   const LocalDataScreen({
     this.shareService = const ShareService(),
     this.filePickerService = const ScoreFilePickerService(),
@@ -23,11 +24,30 @@ class LocalDataScreen extends StatelessWidget {
   final ShareService shareService;
   final ScoreFilePickerService filePickerService;
 
-  void _showMessage(BuildContext context, String text) {
+  @override
+  State<LocalDataScreen> createState() => _LocalDataScreenState();
+}
+
+class _LocalDataScreenState extends State<LocalDataScreen> {
+  bool _busy = false;
+
+  void _showMessage(String text) {
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
   }
 
-  Future<void> _exportBackup(BuildContext context) async {
+  Future<void> _runGuarded(Future<void> Function() action) async {
+    if (_busy) return;
+    setState(() => _busy = true);
+    try {
+      await action();
+    } finally {
+      if (mounted) {
+        setState(() => _busy = false);
+      }
+    }
+  }
+
+  Future<void> _exportBackup() => _runGuarded(() async {
     final controller = AppScope.read(context);
     final strings = context.strings;
     final jsonText = controller.exportBackupJson();
@@ -37,56 +57,75 @@ class LocalDataScreen extends StatelessWidget {
     final d = now.day.toString().padLeft(2, '0');
     final fileName = 'breathnote_backup_$y$m$d.json';
 
-    final shared = await shareService.shareJsonBackup(
+    final shareResult = await widget.shareService.shareJsonBackup(
       content: jsonText,
       fileName: fileName,
       subject: strings.t('backupShareSubject'),
     );
-    if (!context.mounted) return;
-    if (shared) {
+    if (!mounted) return;
+    if (shareResult.isSuccess) {
       unawaited(AppHaptics.success(context));
-      _showMessage(context, strings.t('backupExported'));
+      _showMessage(strings.t('backupExported'));
+      return;
+    }
+    if (shareResult.isCancelled) {
       return;
     }
 
     await Clipboard.setData(ClipboardData(text: jsonText));
-    if (!context.mounted) return;
+    if (!mounted) return;
     unawaited(AppHaptics.selection(context));
-    _showMessage(context, strings.t('backupCopiedToClipboard'));
-  }
+    final fallbackKey = shareResult.errorCode == ShareErrorCode.pluginMissing
+        ? 'backupCopiedToClipboard'
+        : 'backupShareErrorFallback';
+    _showMessage(strings.t(fallbackKey));
+  });
 
-  Future<void> _importFromFile(BuildContext context) async {
+  Future<void> _importFromFile() => _runGuarded(() async {
     final strings = context.strings;
-    String? rawJson;
+    final FilePickResult<String> pickResult;
     try {
-      rawJson = await filePickerService.pickJsonBackupFile();
+      pickResult = await widget.filePickerService.pickJsonBackupFile();
     } on FormatException {
-      if (!context.mounted) return;
-      _showMessage(context, strings.t('backupInvalidFormat'));
+      if (!mounted) return;
+      unawaited(AppHaptics.warning(context));
+      _showMessage(strings.t('backupInvalidFormat'));
       return;
     }
-    if (!context.mounted) return;
-    if (rawJson == null) {
-      // On desktop/web test or if no plugin available vs user cancel, prompt paste option gently if empty?
+    if (!mounted || pickResult.isCancelled) return;
+    if (pickResult.isFailure) {
+      unawaited(AppHaptics.warning(context));
+      final message = pickResult.isFileTooLarge
+          ? strings.t('backupFileTooLargeError')
+          : switch (pickResult.errorCode) {
+              FilePickErrorCode.filePickerActive => strings.t(
+                'filePickerActiveError',
+              ),
+              FilePickErrorCode.filePickerUnavailable ||
+              FilePickErrorCode.pluginMissing => strings.t(
+                'backupFilePickerUnavailable',
+              ),
+              FilePickErrorCode.fileReadError || null => strings.t(
+                'fileReadError',
+              ),
+            };
+      _showMessage(message);
       return;
     }
-    await _confirmAndImportBackup(context, rawJson);
-  }
+    await _confirmAndImportBackup(pickResult.data!);
+  });
 
-  Future<void> _importFromPaste(BuildContext context) async {
+  Future<void> _importFromPaste() => _runGuarded(() async {
     final pasted = await showDialog<String>(
       context: context,
       animationStyle: AppMotion.animationStyle(context),
       builder: (_) => const _PasteBackupDialog(),
     );
-    if (pasted == null || pasted.isEmpty || !context.mounted) return;
-    await _confirmAndImportBackup(context, pasted);
-  }
+    if (pasted == null || pasted.isEmpty || !mounted) return;
+    await _confirmAndImportBackup(pasted);
+  });
 
-  Future<void> _confirmAndImportBackup(
-    BuildContext context,
-    String rawJson,
-  ) async {
+  Future<void> _confirmAndImportBackup(String rawJson) async {
     final strings = context.strings;
     final BackupPreview preview;
     try {
@@ -95,7 +134,7 @@ class LocalDataScreen extends StatelessWidget {
       final key = error.message == 'backupUnsupportedVersion'
           ? 'backupUnsupportedVersion'
           : 'backupInvalidFormat';
-      _showMessage(context, strings.t(key));
+      _showMessage(strings.t(key));
       return;
     }
 
@@ -141,48 +180,39 @@ class LocalDataScreen extends StatelessWidget {
         ],
       ),
     );
-    if (confirmed != true || !context.mounted) return;
+    if (confirmed != true || !mounted) return;
 
     await AppScope.read(context).importBackupJson(rawJson);
-    if (!context.mounted) return;
+    if (!mounted) return;
     await AppHaptics.success(context);
-    if (!context.mounted) return;
-    _showMessage(context, strings.t('backupImportSuccess'));
+    if (!mounted) return;
+    _showMessage(strings.t('backupImportSuccess'));
   }
 
-  Future<void> _clearData(BuildContext context) async {
-    final confirmed = await showDialog<bool>(
-      context: context,
-      animationStyle: AppMotion.animationStyle(context),
-      builder: (context) => AlertDialog(
-        title: Text(context.strings.t('clearLocalData')),
-        content: Text(context.strings.t('clearLocalDataBody')),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: Text(context.strings.t('commonCancel')),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(context, true),
-            child: Text(context.strings.t('confirmClear')),
-          ),
-        ],
-      ),
+  Future<void> _clearData() => _runGuarded(() async {
+    final strings = context.strings;
+    final confirmed = await showDangerConfirmDialog(
+      context,
+      dialogKey: const Key('clear-local-data-dialog'),
+      confirmButtonKey: const Key('confirm-clear-local-data'),
+      title: strings.t('clearLocalData'),
+      body: strings.t('clearLocalDataBody'),
+      confirmLabel: strings.t('confirmClear'),
     );
-    if (confirmed != true || !context.mounted) return;
-    await AppScope.of(context).reset();
-    if (!context.mounted) return;
+    if (!confirmed || !mounted) return;
+    await AppScope.read(context).reset();
+    if (!mounted) return;
     await AppHaptics.warning(context);
-    if (!context.mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(context.strings.t('localDataCleared'))),
-    );
-  }
+    if (!mounted) return;
+    _showMessage(strings.t('localDataCleared'));
+  });
 
   @override
   Widget build(BuildContext context) {
     final controller = AppScope.of(context);
     final palette = context.colors;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final dangerFamily = PalermoTokens.red(isDark);
     final strings = context.strings;
     return Scaffold(
       appBar: AppBar(title: Text(strings.t('localDataPrivacy'))),
@@ -290,7 +320,7 @@ class LocalDataScreen extends StatelessWidget {
                   const SizedBox(height: 14),
                   FilledButton.icon(
                     key: const Key('export-backup-button'),
-                    onPressed: () => _exportBackup(context),
+                    onPressed: _busy ? null : _exportBackup,
                     icon: const Icon(Icons.upload_file_rounded, size: 19),
                     label: Text(strings.t('exportBackupButton')),
                   ),
@@ -301,13 +331,13 @@ class LocalDataScreen extends StatelessWidget {
                     children: [
                       OutlinedButton.icon(
                         key: const Key('import-backup-file-button'),
-                        onPressed: () => _importFromFile(context),
+                        onPressed: _busy ? null : _importFromFile,
                         icon: const Icon(Icons.folder_open_rounded, size: 18),
                         label: Text(strings.t('importBackupFileButton')),
                       ),
                       OutlinedButton.icon(
                         key: const Key('import-backup-paste-button'),
-                        onPressed: () => _importFromPaste(context),
+                        onPressed: _busy ? null : _importFromPaste,
                         icon: const Icon(Icons.content_paste_rounded, size: 18),
                         label: Text(strings.t('importBackupPasteButton')),
                       ),
@@ -321,11 +351,23 @@ class LocalDataScreen extends StatelessWidget {
           SizedBox(
             width: double.infinity,
             child: OutlinedButton.icon(
-              onPressed: () => _clearData(context),
-              icon: Icon(Icons.delete_outline_rounded, color: palette.muted),
+              key: const Key('clear-local-data-button'),
+              onPressed: _busy ? null : _clearData,
+              style: OutlinedButton.styleFrom(
+                foregroundColor: dangerFamily.base,
+                backgroundColor: dangerFamily.mutedFill,
+                side: BorderSide(color: dangerFamily.border),
+              ),
+              icon: Icon(
+                Icons.delete_outline_rounded,
+                color: dangerFamily.base,
+              ),
               label: Text(
                 strings.t('clearAllLocalData'),
-                style: TextStyle(color: palette.muted),
+                style: TextStyle(
+                  color: dangerFamily.base,
+                  fontWeight: FontWeight.w700,
+                ),
               ),
             ),
           ),
@@ -381,18 +423,37 @@ class _PasteBackupDialogState extends State<_PasteBackupDialog> {
   @override
   Widget build(BuildContext context) {
     final strings = context.strings;
+    final palette = context.colors;
+    final canSubmit = _textController.text.trim().isNotEmpty;
     return AlertDialog(
       title: Text(strings.t('backupPasteTitle')),
-      content: TextField(
-        key: const Key('import-backup-text-field'),
-        controller: _textController,
-        autofocus: true,
-        maxLines: 6,
-        minLines: 4,
-        decoration: InputDecoration(
-          hintText: strings.t('backupPasteHint'),
-          border: const OutlineInputBorder(),
-        ),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          TextField(
+            key: const Key('import-backup-text-field'),
+            controller: _textController,
+            autofocus: true,
+            maxLines: 6,
+            minLines: 4,
+            onChanged: (_) => setState(() {}),
+            decoration: InputDecoration(
+              hintText: strings.t('backupPasteHint'),
+              border: const OutlineInputBorder(),
+            ),
+          ),
+          if (!canSubmit) ...[
+            const SizedBox(height: 8),
+            Text(
+              strings.t('backupPasteEmptyHint'),
+              key: const Key('import-backup-empty-hint'),
+              style: Theme.of(
+                context,
+              ).textTheme.bodySmall?.copyWith(color: palette.muted),
+            ),
+          ],
+        ],
       ),
       actions: [
         TextButton(
@@ -401,8 +462,9 @@ class _PasteBackupDialogState extends State<_PasteBackupDialog> {
         ),
         FilledButton(
           key: const Key('import-backup-parse-button'),
-          onPressed: () =>
-              Navigator.pop(context, _textController.text.trim()),
+          onPressed: canSubmit
+              ? () => Navigator.pop(context, _textController.text.trim())
+              : null,
           child: Text(strings.t('backupParseAction')),
         ),
       ],

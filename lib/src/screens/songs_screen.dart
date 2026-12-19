@@ -13,6 +13,7 @@ import '../theme/app_theme.dart';
 import '../widgets/chuming_coach.dart';
 import '../widgets/custom_song_import_sheet.dart';
 import '../widgets/cute_illustrations.dart';
+import '../widgets/danger_confirm_dialog.dart';
 import '../widgets/harmonica_guide.dart' show showHarmonicaKeyPicker;
 import '../widgets/liquid_glass_tab_bar.dart';
 import '../widgets/pro_paywall_sheet.dart';
@@ -62,27 +63,15 @@ class _SongsScreenState extends State<SongsScreen> {
   }
 
   Future<void> _deleteSong(Song song) async {
-    final confirmed = await showDialog<bool>(
-      context: context,
-      animationStyle: AppMotion.animationStyle(context),
-      builder: (context) => AlertDialog(
-        title: Text(context.strings.t('deleteCustomSong')),
-        content: Text(
-          context.strings.t('deleteCustomSongBody', {'title': song.title}),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: Text(context.strings.t('commonCancel')),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(context, true),
-            child: Text(context.strings.t('commonDelete')),
-          ),
-        ],
-      ),
+    final confirmed = await showDangerConfirmDialog(
+      context,
+      dialogKey: const Key('delete-custom-song-dialog'),
+      confirmButtonKey: const Key('confirm-delete-custom-song'),
+      title: context.strings.t('deleteCustomSong'),
+      body: context.strings.t('deleteCustomSongBody', {'title': song.title}),
+      confirmLabel: context.strings.t('commonDelete'),
     );
-    if (confirmed != true || !mounted) return;
+    if (!confirmed || !mounted) return;
     await AppScope.read(context).removeCustomSong(song.id);
     if (!mounted) return;
     await AppHaptics.warning(context);

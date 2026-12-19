@@ -400,6 +400,8 @@ class AppController extends ChangeNotifier {
     ]);
   }
 
+  Future<bool> isBillingAvailable() => _purchaseService.isBillingAvailable();
+
   Future<PurchaseResult> purchasePro() async {
     final result = await _purchaseService.purchaseProLifetime();
     if (result.unlocked && !isProUnlocked) {
