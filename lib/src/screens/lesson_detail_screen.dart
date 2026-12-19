@@ -523,7 +523,10 @@ class _HoleMeaningDetailCard extends StatelessWidget {
                   border: Border.all(color: palette.outline),
                 ),
                 child: Text(
-                  '$harmonicaKey 调: $noteName',
+                  strings.t('harmonicaKeyNoteLabel', {
+                    'key': harmonicaKey,
+                    'note': noteName,
+                  }),
                   style: TextStyle(
                     color: palette.muted,
                     fontFamily: 'monospace',

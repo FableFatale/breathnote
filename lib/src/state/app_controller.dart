@@ -4,6 +4,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../localization/app_strings.dart';
 import '../models/harmonica_layout.dart';
 import '../models/pitch_reading.dart';
 import '../models/practice_note.dart';
@@ -24,7 +25,7 @@ class AppController extends ChangeNotifier {
   final PurchaseService _purchaseService;
 
   static const defaultDisplayName = '__default__';
-  static const legacyDefaultDisplayName = '口琴练习者';
+  static const legacyDefaultDisplayName = AppStrings.legacyDefaultDisplayNameZh;
   static const sawHarmonicaGuideKey = 'sawHarmonicaGuide';
   static const hasRegisteredHarmonicaKey = 'hasRegisteredHarmonica';
   static const isProUnlockedKey = 'isProUnlocked';
@@ -337,7 +338,12 @@ class AppController extends ChangeNotifier {
     final trimmed = name.trim();
     final preset = HarmonicaPreset(
       id: 'harp_${DateTime.now().microsecondsSinceEpoch}',
-      name: trimmed.isEmpty ? '$key 调口琴' : trimmed,
+      name: trimmed.isEmpty
+          ? AppStrings(languageCode).t(
+              'defaultHarmonicaPresetName',
+              {'key': key},
+            )
+          : trimmed,
       key: key,
     );
     harmonicaPresets.add(preset);

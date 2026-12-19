@@ -981,7 +981,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Learn'));
     await tester.pumpAndSettle();
-    expect(find.text('初鸣'), findsOneWidget);
+    expect(find.text('Breathnote'), findsOneWidget);
     expect(find.text('Learning path'), findsOneWidget);
     expect(find.text('0/10 completed'), findsOneWidget);
     expect(find.text('Start with one breath'), findsNothing);

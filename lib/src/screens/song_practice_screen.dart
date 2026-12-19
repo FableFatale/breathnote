@@ -1014,6 +1014,7 @@ class _SongPracticeScreenState extends State<SongPracticeScreen>
               final shareCode = formatSongShareCode(
                 title: localizedSongTitle,
                 tabs: widget.song.tabPreview,
+                strings: context.strings,
               );
               await Clipboard.setData(ClipboardData(text: shareCode));
               if (!context.mounted) return;
@@ -1534,7 +1535,9 @@ class _SongPracticeScreenState extends State<SongPracticeScreen>
                                                   ),
                                                   child: Text(
                                                     target.isRest
-                                                        ? '休'
+                                                        ? context.strings.t(
+                                                            'restShortLabel',
+                                                          )
                                                         : target.tab,
                                                     style: TextStyle(
                                                       color: target.isRest
@@ -1988,7 +1991,9 @@ class _Sequence extends StatelessWidget {
         NoteScoreStatus.missed => palette.danger,
         null => palette.success,
       };
-      final baseText = note.isRest ? '休' : note.tab;
+      final baseText = note.isRest
+          ? context.strings.t('restShortLabel')
+          : note.tab;
       final displayLabel =
           note.beatTag.isEmpty ? baseText : '$baseText·${note.beatTag}';
 
