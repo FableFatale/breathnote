@@ -1082,7 +1082,7 @@ class _HoldStabilityBar extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
       decoration: BoxDecoration(
         color: palette.surface,
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(PalermoTokens.radiusPanel),
         border: Border.all(color: palette.outline),
       ),
       child: Column(
@@ -1165,7 +1165,7 @@ class _GuidanceTile extends StatelessWidget {
       child: Material(
         color: palette.surface,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(PalermoTokens.radiusPanel),
           side: BorderSide(color: palette.outline),
         ),
         elevation: 0,
@@ -1265,7 +1265,7 @@ class _ControlDock extends StatelessWidget {
       height: 98,
       decoration: BoxDecoration(
         color: palette.surfaceHigh,
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: BorderRadius.circular(PalermoTokens.radiusPanel),
       ),
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
       child: Row(
@@ -1307,7 +1307,7 @@ class _ControlDock extends StatelessWidget {
                       fixedSize: const Size(56, 56),
                       padding: EdgeInsets.zero,
                       shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(18),
+                        borderRadius: BorderRadius.circular(PalermoTokens.radiusControl),
                       ),
                     ),
                     child: AnimatedSwitcher(
@@ -1414,7 +1414,7 @@ class _DockButton extends StatelessWidget {
                 color: selected
                     ? context.colors.primary.withValues(alpha: 0.10)
                     : Colors.transparent,
-                borderRadius: BorderRadius.circular(16),
+                borderRadius: BorderRadius.circular(PalermoTokens.radiusControl),
               ),
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,

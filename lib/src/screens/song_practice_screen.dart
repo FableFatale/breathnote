@@ -1127,7 +1127,7 @@ class _SongPracticeScreenState extends State<SongPracticeScreen>
                     ),
                     decoration: BoxDecoration(
                       color: palette.surface,
-                      borderRadius: BorderRadius.circular(16),
+                      borderRadius: BorderRadius.circular(PalermoTokens.radiusPanel),
                       border: Border.all(color: palette.outline),
                     ),
                     child: Column(
@@ -1264,7 +1264,7 @@ class _SongPracticeScreenState extends State<SongPracticeScreen>
                       ),
                       decoration: BoxDecoration(
                         color: palette.accent.withValues(alpha: 0.12),
-                        borderRadius: BorderRadius.circular(14),
+                        borderRadius: BorderRadius.circular(PalermoTokens.radiusPanel),
                         border: Border.all(
                           color: palette.accent.withValues(alpha: 0.35),
                         ),
@@ -1334,7 +1334,7 @@ class _SongPracticeScreenState extends State<SongPracticeScreen>
                                 ),
                                 decoration: BoxDecoration(
                                   color: palette.surface,
-                                  borderRadius: BorderRadius.circular(20),
+                                  borderRadius: BorderRadius.circular(PalermoTokens.radiusPanel),
                                   border: Border.all(color: palette.outline),
                                 ),
                                 child: Column(
@@ -1351,7 +1351,7 @@ class _SongPracticeScreenState extends State<SongPracticeScreen>
                                         color: palette.surfaceHigh.withValues(
                                           alpha: 0.65,
                                         ),
-                                        borderRadius: BorderRadius.circular(14),
+                                        borderRadius: BorderRadius.circular(PalermoTokens.radiusControl),
                                       ),
                                       child: Column(
                                         children: [
@@ -1679,7 +1679,7 @@ class _SongPracticeScreenState extends State<SongPracticeScreen>
                                 ),
                                 decoration: BoxDecoration(
                                   color: palette.surface,
-                                  borderRadius: BorderRadius.circular(16),
+                                  borderRadius: BorderRadius.circular(PalermoTokens.radiusPanel),
                                   border: Border.all(color: palette.outline),
                                 ),
                                 child: Row(
@@ -2201,7 +2201,7 @@ class _SongGuideControls extends StatelessWidget {
       padding: const EdgeInsets.all(10),
       decoration: BoxDecoration(
         color: palette.surface,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(PalermoTokens.radiusPanel),
         border: Border.all(color: palette.outline),
       ),
       child: Row(

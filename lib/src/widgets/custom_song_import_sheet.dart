@@ -422,7 +422,7 @@ class _CustomSongImportSheetState extends State<CustomSongImportSheet> {
             padding: const EdgeInsets.all(14),
             decoration: BoxDecoration(
               color: palette.surfaceHigh.withValues(alpha: 0.7),
-              borderRadius: BorderRadius.circular(14),
+              borderRadius: BorderRadius.circular(PalermoTokens.radiusPanel),
               border: Border.all(color: palette.outline),
             ),
             child: Column(
@@ -633,7 +633,7 @@ class _CustomSongImportSheetState extends State<CustomSongImportSheet> {
           padding: const EdgeInsets.all(14),
           decoration: BoxDecoration(
             color: palette.primary.withValues(alpha: 0.08),
-            borderRadius: BorderRadius.circular(14),
+            borderRadius: BorderRadius.circular(PalermoTokens.radiusPanel),
             border: Border.all(color: palette.primary.withValues(alpha: 0.28)),
           ),
           child: Column(
@@ -835,7 +835,7 @@ class _CustomSongImportSheetState extends State<CustomSongImportSheet> {
             padding: const EdgeInsets.all(14),
             decoration: BoxDecoration(
               color: palette.success.withValues(alpha: 0.10),
-              borderRadius: BorderRadius.circular(14),
+              borderRadius: BorderRadius.circular(PalermoTokens.radiusPanel),
               border: Border.all(color: palette.success.withValues(alpha: 0.35)),
             ),
             child: Text(

@@ -423,7 +423,7 @@ class _HarmonicaRegistrationScreenState
                       padding: const EdgeInsets.all(16),
                       decoration: BoxDecoration(
                         color: palette.surface,
-                        borderRadius: BorderRadius.circular(18),
+                        borderRadius: BorderRadius.circular(PalermoTokens.radiusPanel),
                         border: Border.all(color: palette.outline),
                       ),
                       child: Column(
@@ -569,7 +569,7 @@ class _TenHoleKeyPreviewCard extends StatelessWidget {
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
         color: palette.surface,
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.circular(PalermoTokens.radiusPanel),
         border: Border.all(color: palette.outline),
       ),
       child: Column(
@@ -668,7 +668,7 @@ class _TenHoleKeyPreviewCard extends StatelessWidget {
                           child: Text(
                             '$hole',
                             style: textTheme.labelSmall?.copyWith(
-                              color: isHole4 ? Colors.white : palette.text,
+                              color: isHole4 ? palette.onPrimary : palette.text,
                               fontWeight: FontWeight.w800,
                               fontFeatures: const [
                                 FontFeature.tabularFigures(),
@@ -768,7 +768,7 @@ class _Hole4DetectCard extends StatelessWidget {
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: palette.surface,
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.circular(PalermoTokens.radiusPanel),
         border: Border.all(
           color: borderColor,
           width: isListening || isDetected ? 1.5 : 1,
