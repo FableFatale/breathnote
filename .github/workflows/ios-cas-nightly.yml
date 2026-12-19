@@ -1,0 +1,81 @@
+name: iOS CAS Nightly
+
+on:
+  schedule:
+    - cron: '0 3 * * *'
+  workflow_dispatch:
+    inputs:
+      min_hit_rate:
+        description: 'Minimum required cross-worktree CAS hit rate percentage (0-100).'
+        required: false
+        default: '80'
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  verify-cas:
+    name: Verify Cross-Worktree Xcode CAS Hit Rate
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configure shared CAS cache path
+        run: |
+          CAS_DIR="$(cd "$RUNNER_TEMP" && pwd -P)/xcode-shared-cas"
+          mkdir -p "$CAS_DIR"
+          echo "BREATHNOTE_CAS_CACHE_DIR=$CAS_DIR" >> "$GITHUB_ENV"
+
+      - name: Select latest Xcode
+        run: |
+          LATEST_XCODE=$(ls -d /Applications/Xcode*.app | grep -vi beta | sort -V | tail -n 1 || true)
+          if [[ -z "$LATEST_XCODE" ]]; then
+            LATEST_XCODE=$(ls -d /Applications/Xcode*.app | sort -V | tail -n 1)
+          fi
+          echo "Using Xcode: $LATEST_XCODE"
+          sudo xcode-select -s "$LATEST_XCODE/Contents/Developer"
+          xcodebuild -version
+          clang --version
+          swiftc --version
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.47.9
+          cache: true
+
+      - name: Run Clang & Swift cross-worktree CAS probe
+        run: |
+          set -euo pipefail
+          chmod +x scripts/configure_ios_cache.sh scripts/build_ios.sh scripts/verify_worktree_cas_hit.sh
+          ./scripts/verify_worktree_cas_hit.sh
+
+      - name: Build Worktree A (populate shared CAS)
+        run: |
+          set -euo pipefail
+          ./scripts/build_ios.sh --ipa-only --cas-remarks 2>&1 | tee /tmp/wt_a_build.log
+
+      - name: Verify Worktree B cross-worktree CAS hit rate
+        env:
+          INPUT_MIN_HIT_RATE: ${{ inputs.min_hit_rate }}
+        run: |
+          set -euo pipefail
+          WT_B="$(cd "$RUNNER_TEMP" && pwd -P)/breathnote-wt-verify"
+          cleanup() {
+            git worktree remove --force "$WT_B" >/dev/null 2>&1 || rm -rf "$WT_B"
+          }
+          trap cleanup EXIT
+
+          git worktree add --detach "$WT_B" HEAD
+          export BREATHNOTE_DERIVED_DATA_DIR="$WT_B/build/ios-derived-data"
+          echo "==> Building from second git worktree ($WT_B) with fresh DerivedData ($BREATHNOTE_DERIVED_DATA_DIR)..."
+          (
+            cd "$WT_B"
+            ./scripts/build_ios.sh --ipa-only --cas-remarks 2>&1 | tee /tmp/wt_b_build.log
+          )
+
+          MIN_HIT_RATE="${INPUT_MIN_HIT_RATE:-80}"
+          python3 scripts/check_cas_hit_rate.py \
+            --log /tmp/wt_b_build.log \
+            --min-hit-rate "$MIN_HIT_RATE"

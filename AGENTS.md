@@ -48,10 +48,12 @@ Guidance for AI coding agents working in `E:\breathnote`.
   - `ios/Runner/`: `AppDelegate.swift` (`BreathnoteNativeBridge`), `PitchDetector.swift`, `HarmonicaPitchEngine.swift`, `GuideTonePlayer.swift`, `Info.plist`
   - `ios/Podfile`, `ios/Flutter/CompilationCache.xcconfig`
 - `scripts/`
-  - `build_ios.sh`, `configure_ios_cache.sh`, `verify_worktree_cas_hit.sh`, `ci/ios.yml`
+  - `build_ios.sh`, `configure_ios_cache.sh`, `verify_worktree_cas_hit.sh`, `check_repo_sync.py`, `check_cas_hit_rate.py`, `ci/ios.yml`
 - `.github/workflows/`
-  - `android.yml` (analyze, test, debug APK)
-  - `ios.yml` (macOS Xcode CAS build + GitHub Release publishing of Android Debug APK, unsigned iOS IPA, and iOS Simulator app; keep `scripts/ci/ios.yml` synchronized when editing `ios.yml`)
+  - `android.yml` (repo version/mirror sync, Web PWA build, Flutter analyze/test, Android Gradle Kotlin unit tests, debug APK)
+  - `ios.yml` (macOS Worktree A Xcode CAS build + workflow artifacts; keep `scripts/ci/ios.yml` synchronized when editing `ios.yml`)
+  - `ios-cas-nightly.yml` (scheduled nightly & manual cross-worktree CAS hit-rate verification with minimum threshold assertion)
+  - `release.yml` (tag-triggered `v*` / manual dual-platform build + immutable GitHub Release publishing with SHA-256 checksums)
 - `web/`: `index.html`, `manifest.json`, `favicon.png` (Consult the `modern-web-guidance` skill before editing HTML/CSS/client JS.)
 - `test/`: `adaptive_guide_test.dart`, `responsive_smoke_test.dart`, `widget_test.dart`
 
