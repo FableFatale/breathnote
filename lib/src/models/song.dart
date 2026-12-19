@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../localization/app_strings.dart';
 import 'practice_note.dart';
 
 class HarmonicaTabFormatException extends FormatException {
@@ -341,8 +342,16 @@ String convertJianpuToTabs(String input) {
   return converted.join(' ');
 }
 
-String formatSongShareCode({required String title, required String tabs}) {
-  return '【初鸣曲谱】${title.trim()}｜${tabs.trim()}';
+String formatSongShareCode({
+  required String title,
+  required String tabs,
+  AppStrings? strings,
+}) {
+  final loc = strings ?? AppStrings('zh');
+  return loc.t('songShareTemplate', {
+    'title': title.trim(),
+    'tabs': tabs.trim(),
+  });
 }
 
 ({String? title, String tabs}) parseSongShareOrJianpu(String rawInput) {
@@ -351,7 +360,7 @@ String formatSongShareCode({required String title, required String tabs}) {
     throw const HarmonicaTabFormatException('emptyNotation');
   }
   final shareMatch = RegExp(
-    r'^(?:【[^】]+】)?\s*([^|｜\n]{1,32})\s*[|｜]\s*(.+)$',
+    r'^(?:(?:【[^】]+】|\[[^\]]+\]))?\s*([^|｜\n]{1,32})\s*[|｜]\s*(.+)$',
     dotAll: true,
   ).firstMatch(trimmed);
   if (shareMatch != null) {

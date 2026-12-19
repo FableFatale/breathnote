@@ -170,22 +170,30 @@ class _ChumingLaunchSplashOverlayState extends State<ChumingLaunchSplashOverlay>
                               child: Column(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
-                                  Row(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      const HarmonicaBrandIcon(size: 20),
-                                      const SizedBox(width: 8),
-                                      Text(
-                                        context.strings.t('appTitle'),
-                                        style: Theme.of(context)
-                                            .textTheme
-                                            .headlineSmall
-                                            ?.copyWith(
-                                              fontWeight: FontWeight.w800,
-                                              letterSpacing: 1.2,
-                                            ),
+                                  Padding(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 16,
+                                    ),
+                                    child: FittedBox(
+                                      fit: BoxFit.scaleDown,
+                                      child: Row(
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: [
+                                          const HarmonicaBrandIcon(size: 20),
+                                          const SizedBox(width: 8),
+                                          Text(
+                                            context.strings.t('appTitle'),
+                                            style: Theme.of(context)
+                                                .textTheme
+                                                .headlineSmall
+                                                ?.copyWith(
+                                                  fontWeight: FontWeight.w800,
+                                                  letterSpacing: 1.2,
+                                                ),
+                                          ),
+                                        ],
                                       ),
-                                    ],
+                                    ),
                                   ),
                                   const SizedBox(height: 12),
                                   _ReedEqualizerWave(

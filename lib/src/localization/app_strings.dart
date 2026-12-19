@@ -7,6 +7,14 @@ class AppStrings {
     : languageCode = _supported.contains(languageCode) ? languageCode : 'zh';
 
   static const _supported = {'zh', 'en', 'ja'};
+  static const supportedLocales = ['zh', 'en', 'ja'];
+  static const legacyDefaultDisplayNameZh = '口琴练习者';
+
+  static Set<String> keysForLocale(String languageCode) =>
+      _values[languageCode]?.keys.toSet() ?? const {};
+
+  static String? rawValue(String languageCode, String key) =>
+      _values[languageCode]?[key];
 
   final String languageCode;
 
@@ -58,6 +66,7 @@ class AppStrings {
       'privacyNote': '声音只在设备上分析，不会上传或保存。',
       'learningPath': '学习路径',
       'keyName': '{key} 调',
+      'harmonicaKeyNoteLabel': '{key} 调: {note}',
       'lessonLabel': '第 {number} 课',
       'aboutMinutes': '约 {count} 分钟',
       'pathProgress': '已完成 {done}/{total} 课',
@@ -458,6 +467,7 @@ class AppStrings {
       'breathPhaseDone': '太棒了！你已掌握平稳的口琴呼吸节奏',
       'breathStartBtn': '开始呼吸节拍练习',
       'breathStopBtn': '暂停呼吸引导',
+      'markLessonComplete': '标记本课完成',
       'chordHeroTitle': '1–2–3 孔和弦伴奏与节奏',
       'chordHeroSubtitle': '同时含住第 1、2、3 孔吹气（主和弦）与吸气（属和弦）。本课通过「节拍拍点 + 气息音量包络」检测节奏感，不挑剔单音音分。',
       'chordHolesLabel': '同时含住 1–2–3 孔',
@@ -559,6 +569,8 @@ class AppStrings {
       'myHarmonicasNameHint': '例如：G 调民谣琴',
       'myHarmonicasNameLabel': '口琴名称',
       'myHarmonicasProTag': 'Pro 多琴预设',
+      'defaultHarmonicaPresetName': '{key} 调口琴',
+      'songShareTemplate': '【初鸣曲谱】{title}｜{tabs}',
       'proOffer48hBadge': '48h 新手首单特惠 · 剩余 {hours} 小时',
       'proStandardPrice': '¥68',
       'proStandardBadge': '一次性永久买断',
@@ -596,6 +608,7 @@ class AppStrings {
       'wrongOctaveLow': '八度偏低，请移向高音孔位或调整气息',
       'wrongOctaveHigh': '八度偏高，请移向低音孔位或放松气息',
       'restNoteLabel': '休止',
+      'restShortLabel': '休',
       'restActionHint': '停顿换气',
       'restCleanLabel': '干净',
       'restBleedLabel': '抢拍',
@@ -659,7 +672,7 @@ class AppStrings {
       'legalTermsSec5Body': '我们可能随版本迭代修订本服务协议。如对隐私保护、内购恢复或曲谱合规有疑问，请通过应用商店开发者联系渠道或项目支持邮箱反馈。',
     },
     'en': {
-      'appTitle': '初鸣',
+      'appTitle': 'Breathnote',
       'navLearn': 'Learn',
       'navSongs': 'Songs',
       'navTuner': 'Tuner',
@@ -678,6 +691,7 @@ class AppStrings {
       'privacyNote': 'Audio is analyzed only on this device. It is never uploaded or saved.',
       'learningPath': 'Learning path',
       'keyName': 'Key of {key}',
+      'harmonicaKeyNoteLabel': 'Key of {key}: {note}',
       'lessonLabel': 'Lesson {number}',
       'aboutMinutes': 'About {count} min',
       'pathProgress': '{done}/{total} completed',
@@ -1093,6 +1107,7 @@ class AppStrings {
       'breathPhaseDone': 'Great! You have a steady, relaxed harmonica breath.',
       'breathStartBtn': 'Start breath pacer',
       'breathStopBtn': 'Pause pacer',
+      'markLessonComplete': 'Mark lesson complete',
       'chordHeroTitle': 'Holes 1–2–3 Chords & Rhythm',
       'chordHeroSubtitle': 'Cover holes 1–3 together for blow and draw chords. This lesson tracks beat timing and breath volume envelope rather than single-note pitch.',
       'chordHolesLabel': 'Cover holes 1–2–3 together',
@@ -1194,10 +1209,12 @@ class AppStrings {
       'myHarmonicasNameHint': 'e.g. G Folk Harp',
       'myHarmonicasNameLabel': 'Preset name',
       'myHarmonicasProTag': 'Pro Multi-Harp',
+      'defaultHarmonicaPresetName': '{key} Harmonica',
+      'songShareTemplate': '[Breathnote Tab] {title} | {tabs}',
       'proOffer48hBadge': '48h New-Player Offer · {hours}h left',
-      'proStandardPrice': '¥68',
+      'proStandardPrice': '\$9.99',
       'proStandardBadge': 'One-Time Lifetime Unlock',
-      'proBuyStandardBtn': 'Unlock Lifetime · ¥68',
+      'proBuyStandardBtn': 'Unlock Lifetime · \$9.99',
       'songSkipBendBadge': 'Skipping {count} bends',
       'proUnlockedBanner': 'BreathNote Pro Lifetime Active',
       'proUnlockedSubtitle': 'All lessons, songs, and custom tab tools are unlocked',
@@ -1231,6 +1248,7 @@ class AppStrings {
       'wrongOctaveLow': 'One octave too low — move to the target hole',
       'wrongOctaveHigh': 'One octave too high — move to the target hole',
       'restNoteLabel': 'Rest',
+      'restShortLabel': 'Rest',
       'restActionHint': 'Pause & breathe',
       'restCleanLabel': 'Clean',
       'restBleedLabel': 'Bleed',
@@ -1294,7 +1312,7 @@ class AppStrings {
       'legalTermsSec5Body': 'We may revise these terms as the app evolves. For questions regarding privacy, billing restoration, or content compliance, please reach out through the app store developer contact channel.',
     },
     'ja': {
-      'appTitle': '初鸣',
+      'appTitle': '初鳴',
       'navLearn': '学ぶ',
       'navSongs': '楽譜',
       'navTuner': 'チューナー',
@@ -1313,6 +1331,7 @@ class AppStrings {
       'privacyNote': '音声は端末内だけで解析され、送信も保存もされません。',
       'learningPath': '学習コース',
       'keyName': '{key} 調',
+      'harmonicaKeyNoteLabel': '{key} 調: {note}',
       'lessonLabel': '第 {number} レッスン',
       'aboutMinutes': '約 {count} 分',
       'pathProgress': '{done}/{total} 完了',
@@ -1717,6 +1736,7 @@ class AppStrings {
       'breathPhaseDone': 'お見事！安定した呼吸リズムがつかめました',
       'breathStartBtn': '呼吸ガイドを開始',
       'breathStopBtn': '一時停止',
+      'markLessonComplete': 'このレッスンを完了にする',
       'chordHeroTitle': '1〜3番穴の和音伴奏とリズム',
       'chordHeroSubtitle': '1〜3番穴を同時に吹き吸いして和音を作ります。単音ピッチではなく「ビート＋息の音量エンベロープ」でリズムを判定します。',
       'chordHolesLabel': '1〜3番穴を同時にくわえる',
@@ -1818,10 +1838,12 @@ class AppStrings {
       'myHarmonicasNameHint': '例：G調 フォーク用',
       'myHarmonicasNameLabel': '登録名',
       'myHarmonicasProTag': 'Pro 複数本登録',
+      'defaultHarmonicaPresetName': '{key} 調ハーモニカ',
+      'songShareTemplate': '【初鳴楽譜】{title}｜{tabs}',
       'proOffer48hBadge': '48時間 初回特典・残り {hours} 時間',
-      'proStandardPrice': '¥68',
+      'proStandardPrice': '¥1,200',
       'proStandardBadge': '買い切り永久アンロック',
-      'proBuyStandardBtn': '¥68 で永久アンロック',
+      'proBuyStandardBtn': '¥1,200 で永久アンロック',
       'songSkipBendBadge': 'ベンド {count} 音をスキップ中',
       'proUnlockedBanner': '初鳴 Pro 永久版 利用中',
       'proUnlockedSubtitle': 'すべてのレッスン・楽譜・自作機能が解放済みです',
@@ -1855,6 +1877,7 @@ class AppStrings {
       'wrongOctaveLow': '1オクターブ低いです — 目標の穴へ移動しましょう',
       'wrongOctaveHigh': '1オクターブ高いです — 目標の穴へ移動しましょう',
       'restNoteLabel': '休符',
+      'restShortLabel': '休符',
       'restActionHint': '休み・息継ぎ',
       'restCleanLabel': '良好',
       'restBleedLabel': 'はみ出し',

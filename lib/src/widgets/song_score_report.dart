@@ -722,8 +722,11 @@ class _NoteReviewChip extends StatelessWidget {
       ),
     };
 
+    final restLabel = strings.t('restShortLabel');
     final chipTitle = record.note.isRest
-        ? (record.note.beatTag.isEmpty ? '休' : '休:${record.note.beatTag}')
+        ? (record.note.beatTag.isEmpty
+              ? restLabel
+              : '$restLabel:${record.note.beatTag}')
         : record.note.tab;
 
     return Material(
