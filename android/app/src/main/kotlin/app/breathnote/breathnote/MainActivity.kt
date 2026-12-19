@@ -178,6 +178,7 @@ class MainActivity : FlutterActivity(), EventChannel.StreamHandler {
     private fun handleBillingMethod(call: MethodCall, result: MethodChannel.Result) {
         when (call.method) {
             // Ready for Google Play Billing Client integration once store SKU `breathnote_pro_lifetime` is published.
+            "isBillingAvailable" -> result.success(false)
             "purchaseProLifetime", "restorePurchases" -> result.success("unavailable")
             else -> result.notImplemented()
         }

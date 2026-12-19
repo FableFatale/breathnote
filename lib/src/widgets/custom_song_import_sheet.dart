@@ -129,8 +129,29 @@ class _CustomSongImportSheetState extends State<CustomSongImportSheet> {
   Future<void> _pickScoreFile() async {
     unawaited(AppHaptics.selection(context));
     setState(() => _fileError = null);
-    final picked = await widget.filePicker.pickScoreFile();
-    if (!mounted || picked == null) return;
+    final result = await widget.filePicker.pickScoreFile();
+    if (!mounted || result.isCancelled) return;
+    if (result.isFailure) {
+      unawaited(AppHaptics.warning(context));
+      final strings = context.strings;
+      final errorMessage = result.isFileTooLarge
+          ? strings.t('fileTooLargeError')
+          : switch (result.errorCode) {
+              FilePickErrorCode.filePickerActive => strings.t(
+                'filePickerActiveError',
+              ),
+              FilePickErrorCode.filePickerUnavailable ||
+              FilePickErrorCode.pluginMissing => strings.t(
+                'filePickerUnavailableError',
+              ),
+              FilePickErrorCode.fileReadError || null => strings.t(
+                'fileReadError',
+              ),
+            };
+      setState(() => _fileError = errorMessage);
+      return;
+    }
+    final picked = result.data!;
     try {
       final fallbackTitle = picked.name.replaceAll(
         RegExp(r'\.(mid|midi|xml|musicxml)$', caseSensitive: false),
@@ -457,10 +478,52 @@ class _CustomSongImportSheetState extends State<CustomSongImportSheet> {
                   ),
                 ],
                 if (_fileError != null) ...[
-                  const SizedBox(height: 8),
-                  Text(
-                    _fileError!,
-                    style: TextStyle(color: palette.danger, fontSize: 12.5),
+                  const SizedBox(height: 10),
+                  Builder(
+                    builder: (context) {
+                      final isDark =
+                          Theme.of(context).brightness == Brightness.dark;
+                      final red = PalermoTokens.red(isDark);
+                      return Container(
+                        key: const Key('import-file-error'),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 10,
+                        ),
+                        decoration: BoxDecoration(
+                          color: red.mutedFill,
+                          borderRadius: BorderRadius.circular(
+                            PalermoTokens.radiusControl,
+                          ),
+                          border: Border.all(color: red.border),
+                        ),
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Padding(
+                              padding: const EdgeInsets.only(top: 1),
+                              child: Icon(
+                                Icons.error_outline_rounded,
+                                size: 16,
+                                color: red.base,
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: Text(
+                                _fileError!,
+                                style: TextStyle(
+                                  color: red.emphasis,
+                                  fontSize: 12.5,
+                                  fontWeight: FontWeight.w600,
+                                  height: 1.4,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      );
+                    },
                   ),
                 ],
               ],

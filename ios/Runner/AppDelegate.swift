@@ -358,6 +358,9 @@ final class BreathnoteNativeBridge: NSObject, FlutterStreamHandler, UIDocumentPi
     let productId = (args?["productId"] as? String) ?? "breathnote_pro_lifetime"
 
     switch call.method {
+    case "isBillingAvailable":
+      result(AppStore.canMakePayments)
+
     case "purchaseProLifetime":
       Task {
         do {

@@ -2430,7 +2430,9 @@ void main() {
   testWidgets(
     '48h intro offer uses real firstInstallAt timestamp and falls back to ¥68 after 48h',
     (tester) async {
-      final controller = AppController();
+      final controller = AppController(
+        purchaseService: const _FakePurchaseService(),
+      );
       addTearDown(controller.dispose);
       controller.firstInstallAt = DateTime.now().subtract(
         const Duration(hours: 10),
@@ -4380,6 +4382,9 @@ class _FakePurchaseService extends PurchaseService {
   const _FakePurchaseService({this.restoreFound = false});
 
   final bool restoreFound;
+
+  @override
+  Future<bool> isBillingAvailable() async => true;
 
   @override
   Future<PurchaseResult> purchaseProLifetime() async {

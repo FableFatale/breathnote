@@ -29,6 +29,17 @@ class PurchaseService {
 
   static const _channel = MethodChannel('app.breathnote/billing');
 
+  Future<bool> isBillingAvailable() async {
+    try {
+      final available = await _channel.invokeMethod<bool>('isBillingAvailable');
+      return available ?? false;
+    } on MissingPluginException {
+      return false;
+    } on PlatformException {
+      return false;
+    }
+  }
+
   Future<PurchaseResult> purchaseProLifetime() async {
     try {
       final result = await _channel.invokeMethod<String>(

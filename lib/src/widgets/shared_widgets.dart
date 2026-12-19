@@ -616,16 +616,16 @@ Future<void> showAchievementCardSheet(
           pngBytes = null;
         }
 
-        final shared = pngBytes != null && pngBytes.isNotEmpty
+        final shareResult = pngBytes != null && pngBytes.isNotEmpty
             ? await const ShareService().sharePngImage(
                 bytes: pngBytes,
                 fileName: 'breathnote_${songId ?? 'achievement'}.png',
                 text: shareText,
                 subject: strings.t('achievementShareSubject'),
               )
-            : false;
+            : const ShareResult.failure(ShareErrorCode.invalidPayload);
 
-        if (shared) {
+        if (shareResult.isSuccess) {
           if (!sheetContext.mounted) return;
           unawaited(AppHaptics.success(sheetContext));
           Navigator.of(sheetContext).pop();
