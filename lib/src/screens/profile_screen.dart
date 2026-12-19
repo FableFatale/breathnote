@@ -72,70 +72,64 @@ class ProfileScreen extends StatelessWidget {
 
   Future<void> _showAccessibility(BuildContext context) async {
     unawaited(AppHaptics.selection(context));
-    await showModalBottomSheet<void>(
+    await showBreathnoteBottomSheet<void>(
       context: context,
-      isScrollControlled: true,
-      sheetAnimationStyle: AppMotion.sheetAnimationStyle(context),
+      padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
       builder: (context) {
         final controller = AppScope.of(context);
-        return SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  context.strings.t('accessibilityDisplay'),
-                  style: Theme.of(context).textTheme.headlineSmall,
-                ),
-                const SizedBox(height: 18),
-                Text(
-                  context.strings.t('textSize'),
-                  style: Theme.of(context).textTheme.titleMedium,
-                ),
-                const SizedBox(height: 10),
-                SegmentedButton<double>(
-                  segments: const [
-                    ButtonSegment(value: 0.9, label: Text('90%')),
-                    ButtonSegment(value: 1, label: Text('100%')),
-                    ButtonSegment(value: 1.1, label: Text('110%')),
-                    ButtonSegment(value: 1.2, label: Text('120%')),
-                  ],
-                  selected: {controller.textScale},
-                  showSelectedIcon: false,
-                  onSelectionChanged: (value) async {
-                    await controller.setTextScale(value.first);
-                    if (!context.mounted) return;
-                    await AppHaptics.selection(context);
-                  },
-                ),
-                const SizedBox(height: 14),
-                SwitchListTile(
-                  contentPadding: EdgeInsets.zero,
-                  secondary: const Icon(Icons.contrast_rounded),
-                  title: Text(context.strings.t('highContrast')),
-                  value: controller.highContrast,
-                  onChanged: (value) async {
-                    await controller.setHighContrast(value);
-                    if (!context.mounted) return;
-                    await AppHaptics.selection(context);
-                  },
-                ),
-                SwitchListTile(
-                  contentPadding: EdgeInsets.zero,
-                  secondary: const Icon(Icons.animation_rounded),
-                  title: Text(context.strings.t('reduceMotion')),
-                  value: controller.reduceMotion,
-                  onChanged: (value) async {
-                    await controller.setReduceMotion(value);
-                    if (!context.mounted) return;
-                    await AppHaptics.selection(context);
-                  },
-                ),
-              ],
+        return Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              context.strings.t('accessibilityDisplay'),
+              style: Theme.of(context).textTheme.headlineSmall,
             ),
-          ),
+            const SizedBox(height: 18),
+            Text(
+              context.strings.t('textSize'),
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
+            const SizedBox(height: 10),
+            SegmentedButton<double>(
+              segments: const [
+                ButtonSegment(value: 0.9, label: Text('90%')),
+                ButtonSegment(value: 1, label: Text('100%')),
+                ButtonSegment(value: 1.1, label: Text('110%')),
+                ButtonSegment(value: 1.2, label: Text('120%')),
+              ],
+              selected: {controller.textScale},
+              showSelectedIcon: false,
+              onSelectionChanged: (value) async {
+                await controller.setTextScale(value.first);
+                if (!context.mounted) return;
+                await AppHaptics.selection(context);
+              },
+            ),
+            const SizedBox(height: 14),
+            SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              secondary: const Icon(Icons.contrast_rounded),
+              title: Text(context.strings.t('highContrast')),
+              value: controller.highContrast,
+              onChanged: (value) async {
+                await controller.setHighContrast(value);
+                if (!context.mounted) return;
+                await AppHaptics.selection(context);
+              },
+            ),
+            SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              secondary: const Icon(Icons.animation_rounded),
+              title: Text(context.strings.t('reduceMotion')),
+              value: controller.reduceMotion,
+              onChanged: (value) async {
+                await controller.setReduceMotion(value);
+                if (!context.mounted) return;
+                await AppHaptics.selection(context);
+              },
+            ),
+          ],
         );
       },
     );
@@ -143,94 +137,89 @@ class ProfileScreen extends StatelessWidget {
 
   Future<void> _showAppearanceLanguage(BuildContext context) async {
     unawaited(AppHaptics.selection(context));
-    await showModalBottomSheet<void>(
+    await showBreathnoteBottomSheet<void>(
       context: context,
-      sheetAnimationStyle: AppMotion.sheetAnimationStyle(context),
+      padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
       builder: (context) {
         final controller = AppScope.of(context);
         final strings = context.strings;
-        return SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  strings.t('appearanceLanguage'),
-                  style: Theme.of(context).textTheme.headlineSmall,
-                ),
-                const SizedBox(height: 20),
-                Text(
-                  strings.t('theme'),
-                  style: Theme.of(context).textTheme.titleMedium,
-                ),
-                const SizedBox(height: 10),
-                SizedBox(
-                  width: double.infinity,
-                  child: SegmentedButton<ThemeMode>(
-                    segments: [
-                      ButtonSegment(
-                        value: ThemeMode.system,
-                        label: Text(strings.t('themeSystem')),
-                        icon: const Icon(Icons.brightness_auto_rounded),
-                      ),
-                      ButtonSegment(
-                        value: ThemeMode.light,
-                        label: Text(strings.t('themeLight')),
-                        icon: const Icon(Icons.light_mode_rounded),
-                      ),
-                      ButtonSegment(
-                        value: ThemeMode.dark,
-                        label: Text(strings.t('themeDark')),
-                        icon: const Icon(Icons.dark_mode_rounded),
-                      ),
-                    ],
-                    selected: {controller.themeMode},
-                    showSelectedIcon: false,
-                    onSelectionChanged: (value) async {
-                      await controller.setThemeMode(value.first);
-                      if (!context.mounted) return;
-                      await AppHaptics.selection(context);
-                    },
-                  ),
-                ),
-                const SizedBox(height: 22),
-                Text(
-                  strings.t('language'),
-                  style: Theme.of(context).textTheme.titleMedium,
-                ),
-                const SizedBox(height: 10),
-                SizedBox(
-                  width: double.infinity,
-                  child: SegmentedButton<String>(
-                    key: const Key('language-selector'),
-                    segments: [
-                      ButtonSegment(
-                        value: 'zh',
-                        label: Text(strings.t('languageChinese')),
-                      ),
-                      ButtonSegment(
-                        value: 'en',
-                        label: Text(strings.t('languageEnglish')),
-                      ),
-                      ButtonSegment(
-                        value: 'ja',
-                        label: Text(strings.t('languageJapanese')),
-                      ),
-                    ],
-                    selected: {controller.languageCode},
-                    showSelectedIcon: false,
-                    onSelectionChanged: (value) async {
-                      await controller.setLanguageCode(value.first);
-                      if (!context.mounted) return;
-                      await AppHaptics.selection(context);
-                    },
-                  ),
-                ),
-              ],
+        return Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              strings.t('appearanceLanguage'),
+              style: Theme.of(context).textTheme.headlineSmall,
             ),
-          ),
+            const SizedBox(height: 20),
+            Text(
+              strings.t('theme'),
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
+            const SizedBox(height: 10),
+            SizedBox(
+              width: double.infinity,
+              child: SegmentedButton<ThemeMode>(
+                segments: [
+                  ButtonSegment(
+                    value: ThemeMode.system,
+                    label: Text(strings.t('themeSystem')),
+                    icon: const Icon(Icons.brightness_auto_rounded),
+                  ),
+                  ButtonSegment(
+                    value: ThemeMode.light,
+                    label: Text(strings.t('themeLight')),
+                    icon: const Icon(Icons.light_mode_rounded),
+                  ),
+                  ButtonSegment(
+                    value: ThemeMode.dark,
+                    label: Text(strings.t('themeDark')),
+                    icon: const Icon(Icons.dark_mode_rounded),
+                  ),
+                ],
+                selected: {controller.themeMode},
+                showSelectedIcon: false,
+                onSelectionChanged: (value) async {
+                  await controller.setThemeMode(value.first);
+                  if (!context.mounted) return;
+                  await AppHaptics.selection(context);
+                },
+              ),
+            ),
+            const SizedBox(height: 22),
+            Text(
+              strings.t('language'),
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
+            const SizedBox(height: 10),
+            SizedBox(
+              width: double.infinity,
+              child: SegmentedButton<String>(
+                key: const Key('language-selector'),
+                segments: [
+                  ButtonSegment(
+                    value: 'zh',
+                    label: Text(strings.t('languageChinese')),
+                  ),
+                  ButtonSegment(
+                    value: 'en',
+                    label: Text(strings.t('languageEnglish')),
+                  ),
+                  ButtonSegment(
+                    value: 'ja',
+                    label: Text(strings.t('languageJapanese')),
+                  ),
+                ],
+                selected: {controller.languageCode},
+                showSelectedIcon: false,
+                onSelectionChanged: (value) async {
+                  await controller.setLanguageCode(value.first);
+                  if (!context.mounted) return;
+                  await AppHaptics.selection(context);
+                },
+              ),
+            ),
+          ],
         );
       },
     );

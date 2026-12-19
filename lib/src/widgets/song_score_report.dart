@@ -109,7 +109,7 @@ class _SongScoreReportCardState extends State<SongScoreReportCard> {
     final stars = summary?.stars ?? starsForSongScore(totalScore);
     final grade = summary?.grade ?? gradeForSongScore(totalScore);
     final gradeColor = switch (grade) {
-      SongScoreGrade.s => const Color(0xFFF59E0B),
+      SongScoreGrade.s => palette.warning,
       SongScoreGrade.a => palette.primary,
       SongScoreGrade.b => palette.success,
       SongScoreGrade.c => palette.muted,
@@ -159,7 +159,7 @@ class _SongScoreReportCardState extends State<SongScoreReportCard> {
                     earned ? Icons.star_rounded : Icons.star_outline_rounded,
                     size: 30,
                     color: earned
-                        ? const Color(0xFFF59E0B)
+                        ? palette.warning
                         : palette.outline,
                   ),
                 );
@@ -421,7 +421,7 @@ class _SongScoreReportCardState extends State<SongScoreReportCard> {
           padding: const EdgeInsets.all(12),
           decoration: BoxDecoration(
             color: palette.primary.withValues(alpha: 0.08),
-            borderRadius: BorderRadius.circular(14),
+            borderRadius: BorderRadius.circular(PalermoTokens.radiusPanel),
             border: Border.all(
               color: palette.primary.withValues(alpha: 0.24),
             ),
@@ -638,7 +638,7 @@ class _DimensionScoreCard extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
       decoration: BoxDecoration(
         color: palette.surfaceHigh.withValues(alpha: 0.65),
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(PalermoTokens.radiusPanel),
         border: Border.all(color: palette.outline),
       ),
       child: Column(

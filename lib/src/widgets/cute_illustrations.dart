@@ -36,7 +36,7 @@ class HarmonicaBrandIcon extends StatelessWidget {
       size: Size.square(size),
       painter: _HarmonicaBrandIconPainter(
         color: color ?? palette.primary,
-        accentColor: accentColor ?? const Color(0xFF15B462),
+        accentColor: accentColor ?? palette.success,
       ),
     );
   }
@@ -204,6 +204,7 @@ class _ChumingBirdState extends State<ChumingBird>
   @override
   Widget build(BuildContext context) {
     final isReduced = AppMotion.isReduced(context);
+    final palette = context.colors;
 
     final bird = AnimatedBuilder(
       animation: _wave,
@@ -214,8 +215,8 @@ class _ChumingBirdState extends State<ChumingBird>
           painter: _ChumingBirdPainter(
             mood: widget.mood,
             animProgress: animValue,
-            bodyColor: widget.primaryColor ?? const Color(0xFF4785FF),
-            accentColor: widget.accentColor ?? const Color(0xFFFF8B1A),
+            bodyColor: widget.primaryColor ?? palette.primary,
+            accentColor: widget.accentColor ?? palette.accent,
             isDark: Theme.of(context).brightness == Brightness.dark,
           ),
         );
@@ -255,8 +256,9 @@ class _ChumingBirdPainter extends CustomPainter {
     final bodyRadius = w * 0.36;
 
     // 1. 底部柔和椭圆投影
+    final blueFamily = PalermoTokens.blue(isDark);
     final shadowPaint = Paint()
-      ..color = const Color(0xFF376CFF).withValues(alpha: isDark ? 0.22 : 0.10);
+      ..color = blueFamily.base.withValues(alpha: isDark ? 0.22 : 0.10);
     canvas.drawOval(
       Rect.fromCenter(
         center: Offset(w / 2, h * 0.90),
@@ -268,7 +270,7 @@ class _ChumingBirdPainter extends CustomPainter {
 
     // 2. 头顶两瓣柔和同色系羽毛呆毛（不再使用异色天线造型）
     final tuftPaint = Paint()
-      ..color = const Color(0xFF5E9BFF)
+      ..color = PalermoTokens.blueDark.base
       ..style = PaintingStyle.fill;
     canvas.save();
     canvas.translate(center.dx, center.dy - bodyRadius * 0.88);
@@ -298,7 +300,7 @@ class _ChumingBirdPainter extends CustomPainter {
         begin: Alignment.topCenter,
         end: Alignment.bottomCenter,
         colors: [
-          const Color(0xFF68A4FF),
+          PalermoTokens.blueDark.base,
           bodyColor,
         ],
       ).createShader(Rect.fromLTWH(0, 0, w, h));
@@ -330,7 +332,7 @@ class _ChumingBirdPainter extends CustomPainter {
     );
 
     // 5. 两侧灵动小翅膀
-    final wingPaint = Paint()..color = const Color(0xFF376CFF);
+    final wingPaint = Paint()..color = blueFamily.base;
     final wingFlap = 0.20 + animProgress * 0.25;
 
     canvas.save();
@@ -418,7 +420,7 @@ class _ChumingBirdPainter extends CustomPainter {
 
     if (mood == ChumingMood.celebrating) {
       final happyEyePaint = Paint()
-        ..color = const Color(0xFF18181A)
+        ..color = PalermoTokens.lightTextPrimary
         ..style = PaintingStyle.stroke
         ..strokeWidth = w * 0.036
         ..strokeCap = StrokeCap.round;
@@ -437,7 +439,7 @@ class _ChumingBirdPainter extends CustomPainter {
         happyEyePaint,
       );
     } else {
-      final eyePaint = Paint()..color = const Color(0xFF18181A);
+      final eyePaint = Paint()..color = PalermoTokens.lightTextPrimary;
       final highlightPaint = Paint()..color = Colors.white;
       canvas.drawCircle(leftEyeCenter, eyeRadius, eyePaint);
       canvas.drawCircle(rightEyeCenter, eyeRadius, eyePaint);
@@ -478,7 +480,7 @@ class _ChumingBirdPainter extends CustomPainter {
     final w = size.width;
     final h = size.height;
     final bandPaint = Paint()
-      ..color = const Color(0xFF18181A)
+      ..color = PalermoTokens.lightTextPrimary
       ..style = PaintingStyle.stroke
       ..strokeWidth = w * 0.045
       ..strokeCap = StrokeCap.round;
@@ -518,7 +520,7 @@ class _ChumingBirdPainter extends CustomPainter {
     double bodyRadius,
   ) {
     final w = size.width;
-    final starPaint = Paint()..color = const Color(0xFFF99C00);
+    final starPaint = Paint()..color = PalermoTokens.amber(isDark).base;
     canvas.drawCircle(
       Offset(center.dx + w * 0.32, center.dy - bodyRadius * 0.75 - animProgress * 3),
       w * 0.032,
@@ -527,7 +529,7 @@ class _ChumingBirdPainter extends CustomPainter {
     canvas.drawCircle(
       Offset(center.dx - w * 0.32, center.dy - bodyRadius * 0.65 - animProgress * 2),
       w * 0.026,
-       Paint()..color = const Color(0xFF15B462),
+      Paint()..color = PalermoTokens.green(isDark).base,
     );
   }
 
@@ -540,7 +542,9 @@ class _ChumingBirdPainter extends CustomPainter {
     final w = size.width;
     final h = size.height;
     final bubblePaint = Paint()
-      ..color = (isUp ? const Color(0xFF376CFF) : const Color(0xFFFE6E00))
+      ..color = (isUp
+              ? PalermoTokens.blue(isDark).base
+              : PalermoTokens.orange(isDark).base)
           .withValues(alpha: 0.70);
 
     final dir = isUp ? -1.0 : 1.0;
@@ -580,12 +584,15 @@ class CuteStreakBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final orange = PalermoTokens.orange(
+      Theme.of(context).brightness == Brightness.dark,
+    );
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: PalermoTokens.orangeLight.mutedFill,
+        color: orange.mutedFill,
         borderRadius: BorderRadius.circular(999),
         border: Border.all(
-          color: PalermoTokens.orangeLight.border,
+          color: orange.border,
         ),
       ),
       child: Padding(
@@ -593,10 +600,10 @@ class CuteStreakBadge extends StatelessWidget {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(
+            Icon(
               Icons.local_fire_department_rounded,
               size: 15,
-              color: Color(0xFFFE6E00),
+              color: orange.base,
             ),
             const SizedBox(width: 4),
             Flexible(
@@ -607,7 +614,7 @@ class CuteStreakBadge extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 11,
                   fontWeight: FontWeight.w700,
-                  color: PalermoTokens.orangeLight.emphasis,
+                  color: orange.emphasis,
                   fontFamily: 'monospace',
                 ),
               ),
@@ -884,7 +891,7 @@ class _SongArtworkPainter extends CustomPainter {
     );
 
     // 双眼与小粉鼻
-    final eyePaint = Paint()..color = const Color(0xFF18181A);
+    final eyePaint = Paint()..color = PalermoTokens.lightTextPrimary;
     canvas.drawCircle(Offset(w * 0.39, h * 0.53), w * 0.038, eyePaint);
     canvas.drawCircle(Offset(w * 0.61, h * 0.53), w * 0.038, eyePaint);
     canvas.drawOval(
@@ -1076,7 +1083,7 @@ class _SongArtworkPainter extends CustomPainter {
     canvas.drawCircle(
       center,
       w * 0.19,
-      Paint()..color = const Color(0xFF376CFF),
+      Paint()..color = PalermoTokens.blueLight.base,
     );
 
     // 中心八分音符

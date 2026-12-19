@@ -121,7 +121,7 @@ class _ChumingLaunchSplashOverlayState extends State<ChumingLaunchSplashOverlay>
                               painter: _SplashAcousticRipplePainter(
                                 progress: introT,
                                 primaryColor: palette.primary,
-                                accentColor: const Color(0xFF15B462),
+                                accentColor: palette.success,
                               ),
                               child: Stack(
                                 alignment: Alignment.center,
@@ -138,14 +138,14 @@ class _ChumingLaunchSplashOverlayState extends State<ChumingLaunchSplashOverlay>
                                     progress: introT,
                                     angle: 0.65,
                                     distance: 68,
-                                    color: const Color(0xFF15B462),
+                                    color: palette.success,
                                   ),
                                   _FloatingNoteBadge(
                                     symbol: '✦',
                                     progress: introT,
                                     angle: -2.25,
                                     distance: 58,
-                                    color: const Color(0xFFFF8B1A),
+                                    color: palette.accent,
                                   ),
                                   Transform.translate(
                                     offset: Offset(0, birdOffsetY),
@@ -191,7 +191,7 @@ class _ChumingLaunchSplashOverlayState extends State<ChumingLaunchSplashOverlay>
                                   _ReedEqualizerWave(
                                     progress: t,
                                     primaryColor: palette.primary,
-                                    accentColor: const Color(0xFF15B462),
+                                    accentColor: palette.success,
                                   ),
                                 ],
                               ),
@@ -283,7 +283,7 @@ class _ReedEqualizerWave extends StatelessWidget {
                 color: isFourthHole
                     ? accentColor
                     : primaryColor.withValues(alpha: 0.72),
-                borderRadius: BorderRadius.circular(99),
+                borderRadius: BorderRadius.circular(PalermoTokens.radiusFull),
               ),
             ),
           );

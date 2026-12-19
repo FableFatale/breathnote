@@ -148,7 +148,7 @@ class _BreathLessonScreenState extends State<BreathLessonScreen> {
                 padding: const EdgeInsets.all(18),
                 decoration: BoxDecoration(
                   color: palette.surface,
-                  borderRadius: BorderRadius.circular(20),
+                  borderRadius: BorderRadius.circular(PalermoTokens.radiusPanel),
                   border: Border.all(color: palette.outline),
                 ),
                 child: Column(
@@ -209,7 +209,7 @@ class _BreathLessonScreenState extends State<BreathLessonScreen> {
                 padding: const EdgeInsets.all(18),
                 decoration: BoxDecoration(
                   color: palette.surface,
-                  borderRadius: BorderRadius.circular(20),
+                  borderRadius: BorderRadius.circular(PalermoTokens.radiusPanel),
                   border: Border.all(
                     color: _running || roundsDone
                         ? phaseColor
@@ -345,7 +345,7 @@ class _BreathTipTile extends StatelessWidget {
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
         color: palette.surface,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(PalermoTokens.radiusPanel),
         border: Border.all(color: palette.outline),
       ),
       child: Row(

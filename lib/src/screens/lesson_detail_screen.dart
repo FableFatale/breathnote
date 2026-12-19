@@ -479,7 +479,7 @@ class _HoleMeaningDetailCard extends StatelessWidget {
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
         color: palette.surfaceHigh,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(PalermoTokens.radiusPanel),
         border: Border.all(color: palette.outline),
       ),
       child: Column(
@@ -785,7 +785,7 @@ class _QuickMapCell extends StatelessWidget {
               '$hole',
               style: TextStyle(
                 color: selected ? activeColor : palette.muted,
-                fontSize: 9,
+                fontSize: 10,
                 fontFamily: 'monospace',
                 fontWeight: FontWeight.w700,
               ),

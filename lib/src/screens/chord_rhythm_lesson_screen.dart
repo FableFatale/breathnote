@@ -341,7 +341,7 @@ class _ChordRhythmLessonScreenState extends State<ChordRhythmLessonScreen> {
                 padding: const EdgeInsets.all(18),
                 decoration: BoxDecoration(
                   color: palette.surface,
-                  borderRadius: BorderRadius.circular(20),
+                  borderRadius: BorderRadius.circular(PalermoTokens.radiusPanel),
                   border: Border.all(color: palette.outline),
                 ),
                 child: Column(
@@ -384,7 +384,7 @@ class _ChordRhythmLessonScreenState extends State<ChordRhythmLessonScreen> {
                 padding: const EdgeInsets.all(14),
                 decoration: BoxDecoration(
                   color: palette.surface,
-                  borderRadius: BorderRadius.circular(18),
+                  borderRadius: BorderRadius.circular(PalermoTokens.radiusPanel),
                   border: Border.all(color: palette.outline),
                 ),
                 child: Column(
@@ -440,7 +440,7 @@ class _ChordRhythmLessonScreenState extends State<ChordRhythmLessonScreen> {
                               child: Text(
                                 '$hole',
                                 style: textTheme.labelMedium?.copyWith(
-                                  color: inChord ? Colors.white : palette.muted,
+                                  color: inChord ? palette.onPrimary : palette.muted,
                                   fontWeight: FontWeight.w800,
                                 ),
                               ),
@@ -460,7 +460,7 @@ class _ChordRhythmLessonScreenState extends State<ChordRhythmLessonScreen> {
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
                   color: palette.surface,
-                  borderRadius: BorderRadius.circular(18),
+                  borderRadius: BorderRadius.circular(PalermoTokens.radiusPanel),
                   border: Border.all(
                     color: _completed
                         ? palette.success

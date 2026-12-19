@@ -259,62 +259,51 @@ class _TunerScreenState extends State<TunerScreen>
   Future<void> _showSettings() async {
     final controller = AppScope.of(context);
     unawaited(AppHaptics.selection(context));
-    await showModalBottomSheet<void>(
+    await showBreathnoteBottomSheet<void>(
       context: context,
-      sheetAnimationStyle: AppMotion.sheetAnimationStyle(context),
       builder: (context) {
-        return SafeArea(
-          child: Padding(
-            padding: EdgeInsets.fromLTRB(
-              AppAdaptive.pagePadding(context),
-              4,
-              AppAdaptive.pagePadding(context),
-              24,
+        return Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              context.strings.t('tunerSettings'),
+              style: Theme.of(context).textTheme.headlineSmall,
             ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  context.strings.t('tunerSettings'),
-                  style: Theme.of(context).textTheme.headlineSmall,
-                ),
-                const SizedBox(height: 16),
-                ListTile(
-                  contentPadding: EdgeInsets.zero,
-                  leading: const HarmonicaBrandIcon(size: 22),
-                  title: Text(context.strings.t('currentHarmonica')),
-                  trailing: Text(
-                    context.strings.t('keyName', {
-                      'key': controller.harmonicaKey,
-                    }),
-                  ),
-                ),
-                ListTile(
-                  key: const Key('tuner-help-setting'),
-                  contentPadding: EdgeInsets.zero,
-                  leading: const Icon(Icons.help_outline_rounded),
-                  title: Text(context.strings.t('help')),
-                  onTap: () {
+            const SizedBox(height: 16),
+            ListTile(
+              contentPadding: EdgeInsets.zero,
+              leading: const HarmonicaBrandIcon(size: 22),
+              title: Text(context.strings.t('currentHarmonica')),
+              trailing: Text(
+                context.strings.t('keyName', {
+                  'key': controller.harmonicaKey,
+                }),
+              ),
+            ),
+            ListTile(
+              key: const Key('tuner-help-setting'),
+              contentPadding: EdgeInsets.zero,
+              leading: const Icon(Icons.help_outline_rounded),
+              title: Text(context.strings.t('help')),
+              onTap: () {
+                Navigator.pop(context);
+                unawaited(showHelpScreen(context));
+              },
+            ),
+            if (_status == _TunerStatus.permanentlyDenied)
+              SizedBox(
+                width: double.infinity,
+                child: FilledButton.icon(
+                  onPressed: () {
                     Navigator.pop(context);
-                    unawaited(showHelpScreen(context));
+                    _pitchService.openAppSettings();
                   },
+                  icon: const Icon(Icons.settings_rounded),
+                  label: Text(context.strings.t('commonOpenSettings')),
                 ),
-                if (_status == _TunerStatus.permanentlyDenied)
-                  SizedBox(
-                    width: double.infinity,
-                    child: FilledButton.icon(
-                      onPressed: () {
-                        Navigator.pop(context);
-                        _pitchService.openAppSettings();
-                      },
-                      icon: const Icon(Icons.settings_rounded),
-                      label: Text(context.strings.t('commonOpenSettings')),
-                    ),
-                  ),
-              ],
-            ),
-          ),
+              ),
+          ],
         );
       },
     );

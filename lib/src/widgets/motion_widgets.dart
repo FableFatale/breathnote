@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../state/app_controller.dart';
 import '../theme/app_motion.dart';
+import '../theme/palermo_tokens.dart';
 
 class MotionLinearProgress extends StatelessWidget {
   const MotionLinearProgress({
@@ -45,7 +46,9 @@ class BreathingPulse extends StatefulWidget {
     required this.child,
     super.key,
     this.shape = BoxShape.rectangle,
-    this.borderRadius = const BorderRadius.all(Radius.circular(22)),
+    this.borderRadius = const BorderRadius.all(
+      Radius.circular(PalermoTokens.radiusControl),
+    ),
   });
 
   final bool active;

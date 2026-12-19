@@ -302,7 +302,7 @@ class _HarmonicaDiagramState extends State<HarmonicaDiagram>
         ),
         Expanded(
           child: ClipRRect(
-            borderRadius: BorderRadius.circular(14),
+            borderRadius: BorderRadius.circular(PalermoTokens.radiusPanel),
             child: SizedBox(
               height: compact ? 74 : 84,
               child: AnimatedBuilder(
@@ -566,6 +566,34 @@ class BeatPulseBadge extends StatelessWidget {
   }
 }
 
+Future<T?> showBreathnoteBottomSheet<T>({
+  required BuildContext context,
+  required WidgetBuilder builder,
+  EdgeInsetsGeometry? padding,
+}) {
+  return showModalBottomSheet<T>(
+    context: context,
+    isScrollControlled: true,
+    sheetAnimationStyle: AppMotion.sheetAnimationStyle(context),
+    builder: (sheetContext) {
+      final effectivePadding =
+          padding ??
+          EdgeInsets.fromLTRB(
+            AppAdaptive.pagePadding(sheetContext),
+            4,
+            AppAdaptive.pagePadding(sheetContext),
+            24,
+          );
+      return SafeArea(
+        child: SingleChildScrollView(
+          padding: effectivePadding,
+          child: builder(sheetContext),
+        ),
+      );
+    },
+  );
+}
+
 Future<void> showAchievementCardSheet(
   BuildContext context, {
   required String title,
@@ -656,7 +684,7 @@ Future<void> showAchievementCardSheet(
                   padding: const EdgeInsets.all(6),
                   decoration: BoxDecoration(
                     color: palette.background,
-                    borderRadius: BorderRadius.circular(28),
+                    borderRadius: BorderRadius.circular(PalermoTokens.radiusPanel),
                   ),
                   child: Container(
                     key: const Key('achievement-poster-card'),
@@ -672,7 +700,7 @@ Future<void> showAchievementCardSheet(
                           palette.accent.withValues(alpha: 0.10),
                         ],
                       ),
-                      borderRadius: BorderRadius.circular(24),
+                      borderRadius: BorderRadius.circular(PalermoTokens.radiusPanel),
                       border: Border.all(
                         color: palette.primary.withValues(alpha: 0.30),
                         width: 1.4,
@@ -771,7 +799,7 @@ Future<void> showAchievementCardSheet(
                                           : Icons.star_outline_rounded,
                                       size: 18,
                                       color: earned
-                                          ? const Color(0xFFF59E0B)
+                                          ? palette.warning
                                           : palette.outline,
                                     );
                                   }),
@@ -834,7 +862,7 @@ Future<void> showAchievementCardSheet(
                           ),
                           decoration: BoxDecoration(
                             color: palette.surface,
-                            borderRadius: BorderRadius.circular(16),
+                            borderRadius: BorderRadius.circular(PalermoTokens.radiusPanel),
                             border: Border.all(color: palette.outline),
                           ),
                           child: Row(

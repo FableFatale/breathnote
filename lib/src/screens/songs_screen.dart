@@ -582,7 +582,7 @@ class _SongTile extends StatelessWidget {
                                               : Icons.star_outline_rounded,
                                           size: 14,
                                           color: i < bestStars
-                                              ? const Color(0xFFF59E0B)
+                                              ? palette.warning
                                               : palette.outline,
                                         ),
                                       if (bestScore > 0) ...[
@@ -828,7 +828,7 @@ class _SongScoreHistorySheet extends StatelessWidget {
                                   : Icons.star_outline_rounded,
                               size: 15,
                               color: s < sorted[i].stars
-                                  ? const Color(0xFFF59E0B)
+                                  ? palette.warning
                                   : palette.outline,
                             ),
                           const Spacer(),
