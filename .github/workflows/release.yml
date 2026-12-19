@@ -1,0 +1,270 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release tag matching pubspec.yaml version (e.g. v1.9.1.24). Defaults to version derived from pubspec.yaml.'
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  android:
+    name: Build Android Release Artifact
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Validate release tag & uniqueness
+        env:
+          GH_TOKEN: ${{ github.token }}
+          INPUT_TAG: ${{ inputs.tag }}
+        run: |
+          set -euo pipefail
+          RAW_VER=$(grep -E '^version:\s*' pubspec.yaml | head -n 1 | awk '{print $2}' | tr -d '\r')
+          EXPECTED_TAG="v${RAW_VER/+/.}"
+          if [[ "${GITHUB_EVENT_NAME}" == "push" ]]; then
+            TAG="${GITHUB_REF_NAME}"
+          else
+            TAG="${INPUT_TAG:-$EXPECTED_TAG}"
+          fi
+          if [[ "$TAG" != "$EXPECTED_TAG" ]]; then
+            echo "ERROR: Release tag '$TAG' does not match pubspec.yaml version '$RAW_VER' (expected '$EXPECTED_TAG')." >&2
+            exit 1
+          fi
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "ERROR: GitHub Release '$TAG' already exists. Refusing to overwrite an existing release." >&2
+            exit 1
+          fi
+          echo "OK: Verified release tag '$TAG' matches pubspec.yaml and does not yet exist."
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.47.9
+          cache: true
+
+      - run: flutter pub get
+      - run: flutter analyze
+      - run: flutter test
+
+      - name: Bootstrap Android Gradle wrapper & run Kotlin unit tests
+        run: |
+          set -euo pipefail
+          flutter build apk --debug --config-only
+          (cd android && ./gradlew :app:testDebugUnitTest --rerun-tasks)
+
+      - run: flutter build apk --debug
+
+      - name: Record Android APK checksum
+        run: |
+          echo "commit=${GITHUB_SHA}" >> "$GITHUB_STEP_SUMMARY"
+          sha256sum build/app/outputs/flutter-apk/app-debug.apk >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: breathnote-debug-apk
+          path: build/app/outputs/flutter-apk/app-debug.apk
+          if-no-files-found: error
+
+  ios:
+    name: Build iOS Release Artifacts
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Validate release tag & uniqueness
+        env:
+          GH_TOKEN: ${{ github.token }}
+          INPUT_TAG: ${{ inputs.tag }}
+        run: |
+          set -euo pipefail
+          RAW_VER=$(grep -E '^version:\s*' pubspec.yaml | head -n 1 | awk '{print $2}' | tr -d '\r')
+          EXPECTED_TAG="v${RAW_VER/+/.}"
+          if [[ "${GITHUB_EVENT_NAME}" == "push" ]]; then
+            TAG="${GITHUB_REF_NAME}"
+          else
+            TAG="${INPUT_TAG:-$EXPECTED_TAG}"
+          fi
+          if [[ "$TAG" != "$EXPECTED_TAG" ]]; then
+            echo "ERROR: Release tag '$TAG' does not match pubspec.yaml version '$RAW_VER' (expected '$EXPECTED_TAG')." >&2
+            exit 1
+          fi
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "ERROR: GitHub Release '$TAG' already exists. Refusing to overwrite an existing release." >&2
+            exit 1
+          fi
+          echo "OK: Verified release tag '$TAG' matches pubspec.yaml and does not yet exist."
+
+      - name: Configure shared CAS cache path
+        run: |
+          CAS_DIR="$(cd "$RUNNER_TEMP" && pwd -P)/xcode-shared-cas"
+          mkdir -p "$CAS_DIR"
+          echo "BREATHNOTE_CAS_CACHE_DIR=$CAS_DIR" >> "$GITHUB_ENV"
+
+      - name: Select latest Xcode
+        run: |
+          LATEST_XCODE=$(ls -d /Applications/Xcode*.app | grep -vi beta | sort -V | tail -n 1 || true)
+          if [[ -z "$LATEST_XCODE" ]]; then
+            LATEST_XCODE=$(ls -d /Applications/Xcode*.app | sort -V | tail -n 1)
+          fi
+          echo "Using Xcode: $LATEST_XCODE"
+          sudo xcode-select -s "$LATEST_XCODE/Contents/Developer"
+          xcodebuild -version
+          clang --version
+          swiftc --version
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.47.9
+          cache: true
+
+      - name: Restore global shared Xcode CAS cache
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/xcode-shared-cas
+          key: xcode-cas-ios-${{ runner.os }}-${{ hashFiles('pubspec.lock', 'ios/Flutter/CompilationCache.xcconfig') }}-${{ github.sha }}
+          restore-keys: |
+            xcode-cas-ios-${{ runner.os }}-${{ hashFiles('pubspec.lock', 'ios/Flutter/CompilationCache.xcconfig') }}-
+            xcode-cas-ios-${{ runner.os }}-
+
+      - name: Analyze & run Flutter tests
+        run: |
+          flutter pub get
+          flutter analyze
+          flutter test
+
+      - name: Build iOS Release IPA & Simulator App
+        run: |
+          set -euo pipefail
+          chmod +x scripts/configure_ios_cache.sh scripts/build_ios.sh
+          ./scripts/build_ios.sh 2>&1 | tee /tmp/release_ios_build.log
+
+      - name: Record iOS artifact checksums
+        run: |
+          shasum -a 256 artifacts/breathnote-current-ios-unsigned.ipa artifacts/breathnote-current-ios-simulator.app.zip >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: breathnote-ios-unsigned-ipa
+          path: artifacts/breathnote-current-ios-unsigned.ipa
+          if-no-files-found: error
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: breathnote-ios-simulator-app
+          path: artifacts/breathnote-current-ios-simulator.app.zip
+          if-no-files-found: error
+
+  publish:
+    name: Publish Dual-Platform GitHub Release
+    runs-on: ubuntu-latest
+    needs: [android, ios]
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: breathnote-debug-apk
+          path: /tmp/dl/android
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: breathnote-ios-unsigned-ipa
+          path: /tmp/dl/ios-ipa
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: breathnote-ios-simulator-app
+          path: /tmp/dl/ios-sim
+
+      - name: Verify artifacts & publish immutable GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          INPUT_TAG: ${{ inputs.tag }}
+        run: |
+          set -euo pipefail
+
+          RAW_VER=$(grep -E '^version:\s*' pubspec.yaml | head -n 1 | awk '{print $2}' | tr -d '\r')
+          EXPECTED_TAG="v${RAW_VER/+/.}"
+          if [[ "${GITHUB_EVENT_NAME}" == "push" ]]; then
+            TAG="${GITHUB_REF_NAME}"
+          else
+            TAG="${INPUT_TAG:-$EXPECTED_TAG}"
+          fi
+
+          if [[ "$TAG" != "$EXPECTED_TAG" ]]; then
+            echo "ERROR: Release tag '$TAG' does not match pubspec.yaml version '$RAW_VER' (expected '$EXPECTED_TAG')." >&2
+            exit 1
+          fi
+
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "ERROR: GitHub Release '$TAG' already exists. Refusing to overwrite an existing release." >&2
+            exit 1
+          fi
+
+          APK_SRC="/tmp/dl/android/app-debug.apk"
+          IPA_SRC="/tmp/dl/ios-ipa/breathnote-current-ios-unsigned.ipa"
+          SIM_SRC="/tmp/dl/ios-sim/breathnote-current-ios-simulator.app.zip"
+
+          for artifact in "$APK_SRC" "$IPA_SRC" "$SIM_SRC"; do
+            if [[ ! -s "$artifact" ]]; then
+              echo "ERROR: Required release artifact is missing or empty: $artifact" >&2
+              exit 1
+            fi
+          done
+
+          rm -rf /tmp/release-assets
+          mkdir -p /tmp/release-assets
+          cp "$APK_SRC" "/tmp/release-assets/breathnote-${TAG}-debug.apk"
+          cp "$IPA_SRC" "/tmp/release-assets/breathnote-${TAG}-ios-unsigned.ipa"
+          cp "$SIM_SRC" "/tmp/release-assets/breathnote-${TAG}-ios-simulator.app.zip"
+
+          (
+            cd /tmp/release-assets
+            sha256sum \
+              "breathnote-${TAG}-debug.apk" \
+              "breathnote-${TAG}-ios-unsigned.ipa" \
+              "breathnote-${TAG}-ios-simulator.app.zip" > SHA256SUMS.txt
+          )
+
+          echo "### Release ${TAG} SHA-256 Checksums" >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+          cat /tmp/release-assets/SHA256SUMS.txt >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+
+          CHECKSUMS="$(cat /tmp/release-assets/SHA256SUMS.txt)"
+          NOTES=$(cat <<EOF
+          BreathNote ${TAG} dual-platform build (Android Debug APK + iOS Unsigned Release IPA + iOS Simulator App) built from commit ${GITHUB_SHA}.
+
+          ### SHA-256 Checksums
+          \`\`\`
+          ${CHECKSUMS}
+          \`\`\`
+          EOF
+          )
+
+          CREATE_ARGS=(
+            "$TAG"
+            "/tmp/release-assets/breathnote-${TAG}-debug.apk"
+            "/tmp/release-assets/breathnote-${TAG}-ios-unsigned.ipa"
+            "/tmp/release-assets/breathnote-${TAG}-ios-simulator.app.zip"
+            "/tmp/release-assets/SHA256SUMS.txt"
+            --title "BreathNote ${TAG} (Android APK & iOS IPA)"
+            --notes "$NOTES"
+            --latest
+          )
+          if [[ "${GITHUB_EVENT_NAME}" == "workflow_dispatch" ]]; then
+            CREATE_ARGS+=(--target "${GITHUB_SHA}")
+          fi
+
+          gh release create "${CREATE_ARGS[@]}"

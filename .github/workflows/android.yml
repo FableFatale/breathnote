@@ -9,7 +9,29 @@ permissions:
   contents: read
 
 jobs:
+  repo-sync:
+    name: Version & Workflow Mirror Sync
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify version parity and ios.yml mirror sync
+        run: python3 scripts/check_repo_sync.py
+
+  web:
+    name: Web PWA Build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.47.9
+          cache: true
+      - run: flutter pub get
+      - run: flutter build web
+
   verify:
+    name: Android & Dart Verify
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -21,6 +43,50 @@ jobs:
       - run: flutter pub get
       - run: flutter analyze
       - run: flutter test
+      - name: Bootstrap Android Gradle wrapper
+        run: flutter build apk --debug --config-only
+      - name: Run Android Kotlin unit tests
+        run: |
+          set -euo pipefail
+          (cd android && ./gradlew :app:testDebugUnitTest --rerun-tasks)
+          python3 - <<'PY'
+          import glob, sys, xml.etree.ElementTree as ET
+
+          reports = sorted(glob.glob("build/app/test-results/testDebugUnitTest/TEST-*.xml"))
+          if not reports:
+              sys.exit("ERROR: No JUnit XML test reports found under build/app/test-results/testDebugUnitTest/")
+
+          total_tests = 0
+          total_failures = 0
+          total_errors = 0
+          total_skipped = 0
+
+          for report in reports:
+              root = ET.parse(report).getroot()
+              suite_name = root.attrib.get("name", report)
+              tests = int(root.attrib.get("tests", "0"))
+              failures = int(root.attrib.get("failures", "0"))
+              errors = int(root.attrib.get("errors", "0"))
+              skipped = int(root.attrib.get("skipped", "0"))
+              total_tests += tests
+              total_failures += failures
+              total_errors += errors
+              total_skipped += skipped
+              print(f"Suite {suite_name}: tests={tests} failures={failures} errors={errors} skipped={skipped}")
+              for case in root.findall("testcase"):
+                  status = "PASS"
+                  if case.find("failure") is not None:
+                      status = "FAIL"
+                  elif case.find("error") is not None:
+                      status = "ERROR"
+                  elif case.find("skipped") is not None:
+                      status = "SKIP"
+                  print(f"  [{status}] {case.attrib.get('classname')}.{case.attrib.get('name')} ({case.attrib.get('time', '0')}s)")
+
+          if total_tests == 0 or total_failures > 0 or total_errors > 0:
+              sys.exit(f"ERROR: Android unit tests failed (tests={total_tests}, failures={total_failures}, errors={total_errors})")
+          print(f"OK: All {total_tests} Android unit tests passed (skipped={total_skipped}).")
+          PY
       - run: flutter build apk --debug
       - name: Record APK provenance
         run: |
